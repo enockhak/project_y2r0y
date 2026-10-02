@@ -13,12 +13,12 @@ export type Option<T> = { ok: true; value: T } | { ok: false };
  * Success wrapper.
  */
 export function ok<T>(value: T): Result<T, never> {
-	return { ok: true, value: value };
+    return { ok: true, value: value };
 }
 
 /**
  * Error wrapper.
  */
 export function err<E>(error: E): Result<never, E> {
-	return { ok: false, error: error };
+    return { ok: false, error: error };
 }

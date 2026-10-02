@@ -1,8 +1,22 @@
-import { describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vitest";
+import type { Team } from "../src/team";
 import { makeTeam } from "../src/team";
 import { makeMatch } from "../src/match";
 import { makeLeague, getStanding, getUpcomingFixtures, getRecentForm, } from "../src/league";
+let arsenal : Team;
+let liverpool: Team;
+let chelsea: Team;
 
+beforeEach(() => {
+    const arsenalResult = makeTeam("ARS", "Arsenal", "London");
+    const liverpoolResult = makeTeam("LIV", "Liverpool", "Liverpool");
+    const chelseaResult = makeTeam("CHE", "Chelsea", "London");
+    if ( arsenalResult.ok && liverpoolResult.ok && chelseaResult.ok) {
+        arsenal = arsenalResult.value;
+        liverpool = liverpoolResult.value;
+        chelsea = chelseaResult.value;
+    }
+});
 
 describe("Team construction", () => {
    
@@ -17,15 +31,32 @@ describe("Team construction", () => {
     });
 
 });
+describe("Match construction", () => {
+   
+    test ("creates a valid scheduled match",
+        () => {
+            const result = makeTeam("ARS", "LIV", new Date());
+            expect(result.ok).toBe(true);
+        });
+    test ("rejects invalid match data", () => {
+        const result = makeTeamh("Arsenal", "Arsenal", new Date());
+        expect(result.ok).toBe(false);
+    });
+
+});
 
 
 describe("league collection", () => {
     //story 1
-    it("allows different teams to be added", () => {
+    test("allows different teams to be added", () => {
+        const league: Team[] = makeLeague("Arsenal", "Liverpool", "Chelsea");
+        expect(league.teams).toHaveLength(3);
         // add Arsenal, Liverpool, or both
     });
 
-    it("rejects duplicate team entries", () => {
+    test ("rejects duplicate team entries", () => {
+        const league:Team[] = makeLeague("Arsenal");
+        expect(league.teams.ok).toBe(false);
         // try to add the same team twice
 
         // expect an error result

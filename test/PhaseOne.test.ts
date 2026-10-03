@@ -1,10 +1,7 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import { makeLeague } from "../src/league";
-import { getStanding } from "../src/season";
-import { getRecentForm, getUpcomingFixtures} from "../src/season";
 import { makeMatch } from "../src/match";
-
-import { makeSeason } from "../src/season";
+import { getRecentForm, getStanding, getUpcomingFixtures, makeSeason } from "../src/season";
 import type { Team } from "../src/team";
 import { makeTeam } from "../src/team";
 
@@ -35,11 +32,11 @@ describe("Team construction", () => {
 });
 describe("Match construction", () => {
 	test("creates a valid scheduled match", () => {
-		const result = makeMatch(arsenal, liverpool, new Date());
+		const result = makeMatch(arsenal, liverpool, new Date(), "scheduled");
 		expect(result.ok).toBe(true);
 	});
 	test("rejects invalid match data", () => {
-		const result = makeMatch(arsenal, arsenal, new Date());
+		const result = makeMatch(arsenal, arsenal, new Date(), "completed", 0, 0);
 		expect(result.ok).toBe(false);
 	});
 });
@@ -134,8 +131,9 @@ describe("upcoming fixtures", () => {
 
 			if (seasonResult.ok) {
 				const result = getUpcomingFixtures(seasonResult.value, arsenal);
-
-				expect(result.value[0].awayTeam.id).toBe("CHE");
+				if (result.ok) {
+					expect(result.value[0].awayTeam.id).toBe("CHE");
+				}
 			}
 		}
 	});

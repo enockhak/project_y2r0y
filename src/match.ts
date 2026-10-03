@@ -10,7 +10,7 @@ export type Match = {
 	status?: MatchStatus;
 	homeScore?: number;
 	awayScore?: number;
-}
+};
 
 export function makeMatch(
 	homeTeam: Team,
@@ -26,6 +26,6 @@ export function makeMatch(
 
 	return {
 		ok: true,
-		value: { homeTeam, awayTeam, date, status, homeScore, awayScore},
+		value: { homeTeam, awayTeam, date, status, homeScore, awayScore },
 	};
 }

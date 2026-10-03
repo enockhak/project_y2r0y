@@ -119,5 +119,16 @@ export function getUpcomingFixtures( season: Season, team: Team): Result<Match[]
     };
 }
 
-    
-    
+export function getRecentForm (season: Season, team: Team, count: number): Match[] {
+    const completedMatches = season.matches.filter((match) => match.status === "completed");
+
+    const teamMatches = completedMatches.filter((match) =>
+        match.homeTeam.id === team.id || match.awayTeam.id === team.id
+    );
+
+    // Sort matches by date (newest first)
+    const sortedTeamMatches = teamMatches.sort((a, b) => b.date.getTime() - a.date.getTime());
+
+    // Return the specified number of most recent matches
+    return sortedTeamMatches.slice(0, count);
+}

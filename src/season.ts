@@ -31,6 +31,20 @@ export function makeSeason(seasonName: string, teams: Team[], matches: Match[]):
 
 	return { ok: true, value: { seasonName, teams, matches } };
 }
+/**
+ * Gets the standing of a team in a season
+ *
+ * Precondition:
+ * - Season satisfies season invariants
+ * - team satisfies Team invariant
+ * - The season must contain the team
+ * 
+ * Postcondition:
+ * - The returned object will contain the standing information for the team
+ * @param season 
+ * @param team 
+ * @returns Standing
+ */
 
 export function getStanding(season: Season, team: Team): Standing {
 	let played = 0;
@@ -76,7 +90,19 @@ export function getStanding(season: Season, team: Team): Standing {
 	goalDifference = goalsFor - goalsAgainst;
 	return { team, played, wins, draws, losses, goalsFor, goalsAgainst, goalDifference, points };
 }
-
+/**
+ * Gets the upcoming fixtures for a team in a season
+ * Invariants:
+ * - team must have id, name, city
+ * - The season must contain the team
+ * Precondition:
+ * - The season must contain the team
+ * Postcondition:
+ * - The returned array will contain all upcoming fixtures for the team
+ * @param season 
+ * @param team 
+ * @returns Match[]
+ */
 export function getUpcomingFixtures(season: Season, team: Team): Result<Match[], string> {
 	const teamExists = season.teams.some((t) => t.id === team.id);
 
@@ -107,7 +133,21 @@ export function getUpcomingFixtures(season: Season, team: Team): Result<Match[],
 		value: sortedUpcomingFixtures,
 	};
 }
-
+/**
+ * Gets the recent form of a team in a season
+ * Invariants:
+ * - team must have id, name, city
+ * - The season must contain the team
+ * - The count must be a positive integer
+ * Precondition:
+ * -count must >= 0
+ * Postcondition
+ * - The returned array will contain at most 'count' matches
+ * @param season 
+ * @param team 
+ * @param count 
+ * @returns Match[]
+ */
 export function getRecentForm(season: Season, team: Team, count: number): Match[] {
 	const completedMatches = season.matches.filter((match) => match.status === "completed");
 
@@ -115,7 +155,7 @@ export function getRecentForm(season: Season, team: Team, count: number): Match[
 		(match) => match.homeTeam.id === team.id || match.awayTeam.id === team.id,
 	);
 
-	// Sort matches by date (newest first)
+	// Sort matches by date latest to oldest (newest first)
 	const sortedTeamMatches = teamMatches.sort((a, b) => b.date.getTime() - a.date.getTime());
 
 	// Return the specified number of most recent matches

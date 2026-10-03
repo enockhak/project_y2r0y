@@ -4,7 +4,7 @@
 ## Project Proposal
 
 >### What does it do?
-> The objective of this project to make table prediction for England Premier League **statistical analysis**, which will require
+> The objective of this project is to make table prediction for England Premier League **statistical analysis**, which will require
 >  - viewing fixtures  and match result
 >  - team's recent form and basic statistics
 > - compare two teams
@@ -19,7 +19,7 @@
 > The dashboard will allow user to view standings, recent team form, comparing teams, and simulate table. 
 > ### Who is it for?
 > The target user audience is soccer fans and professional footbal clubs that need to scout and recruits player 
-by comparing their performance trend and analyse England premier league players potential fitness to their teams. 
+by comparing their performance trend and analyse the potential of England premier league players to fit in their teams. 
 
 > ### Why this?
 > I've generally held an interest in England soccer which has become part of my daily hobbies by enjoying to watch the match with friends.

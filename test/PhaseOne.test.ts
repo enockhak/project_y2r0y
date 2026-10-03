@@ -135,7 +135,7 @@ describe("upcoming fixtures", () => {
 			if (seasonResult.ok) {
 				const result = getUpcomingFixtures(seasonResult.value, arsenal);
 
-				expect(result.value.awayTeam).toBe("CHE");
+				expect(result.value[0].awayTeam.id).toBe("CHE");
 			}
 		}
 	});

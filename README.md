@@ -26,82 +26,76 @@ by comparing their performance trend and analyse England premier league players 
  My previous project were kind of simple about website of the players. 
 EPL Table Prediction app should not be too challenging to implement  as fixture, team standing, and play performance are all simple UI design. 
 I suspect the hardest aspect of the project will be implementing the scoreline probability and season simulation under specific mathematical model constraints. 
-### Story 1: View team standings and upcoming fixture
+### Story 1: Creating Premier League teams
 
 #### Statement
 
-> As a football fan, I want to view a team's current Premier League standing and its upcoming fixture,
- so that I can understand the team's position in the league and who they play next.
+> As a football fan, I want Premier League teams to be stored with their basic information, so that I can use those teams when looking at matches and season data.
 
 #### Success Criteria
 
-* Given a team that is currently in the Premier League table, when I ask for its standing, then I get its current position, points, wins, draws, losses, goals for, goals against, and goal difference.
-* Given a team with an upcoming fixture, when I ask for its next fixture, then I get the opponent, whether the team is home or away, and the scheduled date.
-* Given a team with multiple future fixtures, when I ask for its upcoming fixture, then I get the fixture with the earliest future date.
-* Given a completed match, when the league table is recalculated, then the team's standing reflects the result of that match.
+- Given a valid team ID, team name, and city, when a team is created, then the team stores all of that information correctly.
+- Given different Premier League teams, when they are added to a season, then the season stores those teams.
+- Given a season with different teams, when the season is created, then the operation succeeds.
 
 #### Error Criteria
 
-* Given a team that does not exist in the Premier League data, when I ask for its standing, then the operation reports an error outcome.
-* Given a team with no remaining fixture, when I ask for its upcoming fixture, then the operation reports that no upcoming fixture is available.
+- Given missing team information, such as an empty ID, name, or city, when I try to create the team, then the operation reports an error.
+- Given the same team more than once in a season, when I try to create the season, then the operation reports an error.
+- Given fewer than two teams, when I try to create a season, then the operation reports an error.
 
-
-### Story 2: View recent team form
+### Story 2: Record matches for a Premier League season
 
 #### Statement
 
-> As a football fan, I want to view a team's recent match form, so that I can understand how the team has been performing lately.
+> As a football fan, I want matches between Premier League teams to be stored in a season, so that I can use the match results and fixtures to understand what is happening during the season.
 
 #### Success Criteria
 
-* Given a team with at least five completed matches, when I ask for its recent form over five matches, then I get exactly the five most recent completed matches.
-* Given recent results of win, win, draw, loss, and win, when I ask for the team's recent form, then I get the corresponding form sequence.
-* Given a team with fewer than five completed matches, when I ask for its recent form, then I get all completed matches available.
-* Given a new completed match, when I ask for recent form again, then the newest match is included and the oldest match outside the requested range is excluded.
+- Given two different teams, when a match is created between them, then the match stores the home team, away team, date, and match status.
+- Given a completed match, when the match is created, then its home and away scores are stored.
+- Given a scheduled match, when the match is created, then it can be stored without a completed score.
+- Given valid matches, when a season is created, then those matches are stored as part of that season.
 
 #### Error Criteria
 
-* Given a team that does not exist, when I ask for its recent form, then the operation reports an error outcome.
-* Given a request for a negative number of recent matches, then the operation reports an error outcome.
+- Given the same team as both the home and away team, when I try to create a match, then the operation reports an error.
 
-
-### Story 3: Compare two teams
+### Story 3: View team performance and upcoming fixtures
 
 #### Statement
 
-> As a football analyst, I want to compare two Premier League teams using their season performance statistics, so that I can understand their relative strengths and weaknesses.
+> As a football fan, I want to view a team's season performance and upcoming fixtures, so that I can understand how the team is doing and who they will play next.
 
 #### Success Criteria
 
-* Given two valid Premier League teams, when I compare them, then I get statistics for both teams including points, wins, goals scored, goals conceded, and recent form.
-* Given two teams with different goal-scoring records, when I compare them, then each team's goals-per-match value is calculated correctly.
-* Given two teams with different recent records, when I compare them, then their recent form statistics reflect only their own completed matches.
-* Given new completed matches for either team, when I compare them again, then the comparison reflects the updated season data.
+- Given completed matches involving a team, when I ask for its standing statistics, then I get the number of matches played, wins, draws, losses, points, goals for, goals against, and goal difference.
+- Given that a team has played both home and away matches, when its standing is calculated, then the results are calculated correctly from that team's perspective.
+- Given scheduled matches involving a team, when I ask for its upcoming fixtures, then I get only scheduled matches involving that team.
+- Given multiple upcoming fixtures, when I ask for them, then the fixtures are ordered from the earliest date to the latest date.
+- Given a new completed match, when I calculate the team's standing again, then the new result is reflected in its statistics.
 
 #### Error Criteria
 
-* Given one team that does not exist, when I attempt to compare the two teams, then the operation reports an error outcome.
-* Given the same team selected twice, when I attempt to compare them, then the operation reports an error outcome.
 
+- Given a team that is not part of the season, when I ask for its upcoming fixtures, then the operation reports an error.
+- Given a team that has no scheduled fixtures, when I ask for its upcoming fixtures, then the operation reports that no upcoming fixtures are available.
 
-### Story 4: Simulate the league table
+### Story 4: View recent team form
 
 #### Statement
 
-> As a football analyst, I want to simulate future match outcomes using win, draw, and loss probabilities, 
-so that I can explore how possible results could affect the Premier League table.
+> As a football fan, I want to view a team's most recent completed matches, so that I can understand how the team has been performing lately.
 
 #### Success Criteria
 
-* Given a future match and valid win, draw, and loss probabilities whose total is 100%, when I run the simulation, then one valid match outcome is produced.
-* Given a simulated win, when the table is recalculated, then the winning team receives three points and the losing team receives zero points.
-* Given a simulated draw, when the table is recalculated, then both teams receive one point.
-* Given multiple future fixtures, when I simulate all remaining matches, then the resulting table includes the effects of all simulated outcomes.
-* Given the same original league state, when I run a simulation, then the original table remains unchanged and the simulated result is stored separately.
+- Given completed matches involving a team, when I ask for its recent form, then I get only completed matches involving that team.
+- Given more completed matches than the number I requested, when I ask for recent form, then I get only the requested number of most recent matches.
+- Given fewer completed matches than the number I requested, when I ask for recent form, then I get all of the completed matches that are available.
+- Given completed matches on different dates, when I ask for recent form, then the newest matches are returned first.
+- Given scheduled and completed matches, when I ask for recent form, then scheduled matches are not included.
+- Given a newly completed match, when I ask for recent form again, then the new match is included and an older match can fall outside the requested range.
 
 #### Error Criteria
 
-* Given win, draw, and loss probabilities whose total is not 100%, when I attempt to run the simulation, then the operation reports an error outcome.
-* Given any negative probability, then the operation reports an error outcome.
-* Given a completed match, when I attempt to simulate a new outcome for that match, then the operation reports an error outcome.
-
+- Given a team that is not part of the season, when I ask for its recent form, then the operation reports an error.

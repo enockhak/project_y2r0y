@@ -34,7 +34,7 @@ export function makeSeason(seasonName: string, teams: Team[], matches: Match[]):
     return { ok: true, value: { seasonName, teams, matches } };
 }
 
-export function getStanding (season: Season, team: Team): Standing {
+export function getStanding(season: Season, team: Team): Standing {
     let played = 0;
     let wins = 0;
     let draws = 0;
@@ -81,4 +81,43 @@ export function getStanding (season: Season, team: Team): Standing {
     }
     goalDifference = goalsFor - goalsAgainst;
     return { team, played, wins, draws, losses, goalsFor, goalsAgainst, goalDifference, points };
+
 }
+
+export function getUpcomingFixtures( season: Season, team: Team): Result<Match[], string> {
+
+    const teamExists = season.teams.some((t) => t.id === team.id);
+
+    if (!teamExists) {
+        return {
+            ok: false,
+            error: "Team is not in this season"
+        };
+    }
+
+    const upcomingFixtures = season.matches.filter((match) =>
+        match.status === "scheduled"
+        &&
+        (match.homeTeam.id === team.id || match.awayTeam.id === team.id)
+    );
+
+    if (upcomingFixtures.length === 0) {
+        return {
+            ok: false,
+            error: "No upcoming fixtures found"
+        };
+    }
+
+    // next challenge:
+    // sort upcomingFixtures by earliest date first
+    const sortedUpcomingFixtures = upcomingFixtures.sort((a, b) => a.date.getTime() - b.date.getTime());
+
+    return {
+        ok: true,
+        value: sortedUpcomingFixtures
+
+    };
+}
+
+    
+    

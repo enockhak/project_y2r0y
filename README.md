@@ -1,50 +1,37 @@
-# EPL Table Prediction App_Enock's CPSC210 Term Project
-## EPL Table Prediction App
+# EPL Table Prediction App
 
-## Project Proposal
+The EPL Table Prediction App will help football fans follow an English Premier League season by organising team information, match results, and upcoming fixtures. Users will be able to store teams and season matches, view a team's season statistics and upcoming fixtures, and review its most recent completed matches. This will help fans understand how their teams are performing throughout the season.
 
->### What does it do?
-> The objective of this project is to make table prediction for England Premier League **statistical analysis**, which will require
->  - viewing fixtures  and match result
->  - team's recent form and basic statistics
-> - compare two teams
->  - search and filter players
->  - view player performance
-> - League table simulator
->  - match strength analysis
->  - Win|Draw|Loss probability and Scoreline probability model
-> - Season simulation 
+I enjoy following English football and watching matches with friends. My previous projects included simple websites about football players, and this project will allow me to explore football data in greater depth. Although the project's name reflects my interest in England champion prediction, the current scope focuses on the four user stories below. Prediction models and season simulations are possible future extensions. Phase 1 focuses on implementing and testing the model without a user interface.
 
-> 
-> The dashboard will allow user to view standings, recent team form, comparing teams, and simulate table. 
-> ### Who is it for?
-> The target user audience is soccer fans and professional footbal clubs that need to scout and recruits player 
-by comparing their performance trend and analyse the potential of England premier league players to fit in their teams. 
+## User Interview
 
-> ### Why this?
-> I've generally held an interest in England soccer which has become part of my daily hobbies by enjoying to watch the match with friends.
- My previous project were kind of simple about website of the players. 
-EPL Table Prediction app should not be too challenging to implement  as fixture, team standing, and play performance are all simple UI design. 
-I suspect the hardest aspect of the project will be implementing the scoreline probability and season simulation under specific mathematical model constraints. 
-### Story 1: Creating Premier League teams
+I interviewed Freddy about how they follow Premier League teams and matches.
+
+I learned that football fun wants to see the upcoming fixture schedules and then they predict accurately which team to win EPL trophy. Freddy told me that my project is great because the schedule of team matches would also help the football fun to know exactly when to buy a ticket or book hotel of where to watch match from.
+
+## User Stories
+
+### Story 1: Creating Premier League Teams
 
 #### Statement
 
-> As a football fan, I want Premier League teams to be stored with their basic information, so that I can use those teams when looking at matches and season data.
+> As a football fan, I want to create Premier League teams and add them to a season, so that I can use their basic information when looking at matches and season data.
 
 #### Success Criteria
 
-- Given a valid team ID, team name, and city, when a team is created, then the team stores all of that information correctly.
-- Given different Premier League teams, when they are added to a season, then the season stores those teams.
-- Given a season with different teams, when the season is created, then the operation succeeds.
+- Given a valid team ID, team name, and city, when a team is created, then the team stores all three values correctly.
+- Given an existing season and a valid team that is not already in it, when the team is added to the season, then the season stores that team alongside its existing teams.
+- Given at least two valid teams with distinct IDs, when a season is created with those teams, then the season stores exactly those teams.
 
 #### Error Criteria
 
 - Given missing team information, such as an empty ID, name, or city, when I try to create the team, then the operation reports an error.
-- Given the same team more than once in a season, when I try to create the season, then the operation reports an error.
+- Given two teams with the same ID, when I try to create a season containing both, then the operation reports an error.
+- Given a season that already contains a team with a particular ID, when I try to add another team with that ID, then the operation reports an error and the season remains unchanged.
 - Given fewer than two teams, when I try to create a season, then the operation reports an error.
 
-### Story 2: Record matches for a Premier League season
+### Story 2: Record Matches for a Premier League Season
 
 #### Statement
 
@@ -52,36 +39,35 @@ I suspect the hardest aspect of the project will be implementing the scoreline p
 
 #### Success Criteria
 
-- Given two different teams, when a match is created between them, then the match stores the home team, away team, date, and match status.
-- Given a completed match, when the match is created, then its home and away scores are stored.
-- Given a scheduled match, when the match is created, then it can be stored without a completed score.
-- Given valid matches, when a season is created, then those matches are stored as part of that season.
+- Given two different teams, a valid match date, and a match status, when a match is created between them, then the match stores the home team, away team, date, and status correctly.
+- Given a completed match with a home score of 2 and an away score of 1, when the match is created, then both scores are stored correctly.
+- Given a scheduled match, when the match is created, then it is stored without a completed score.
+- Given valid matches, when a season is created containing those matches, then the season stores exactly those matches.
 
 #### Error Criteria
 
 - Given the same team as both the home and away team, when I try to create a match, then the operation reports an error.
 
-### Story 3: View team performance and upcoming fixtures
+### Story 3: View Team Performance and Upcoming Fixtures
 
 #### Statement
 
-> As a football fan, I want to view a team's season performance and upcoming fixtures, so that I can understand how the team is doing and who they will play next.
+> As a football fan, I want to view a team's season performance and upcoming fixtures, so that I can understand how the team is doing and who it will play next.
 
 #### Success Criteria
 
-- Given completed matches involving a team, when I ask for its standing statistics, then I get the number of matches played, wins, draws, losses, points, goals for, goals against, and goal difference.
-- Given that a team has played both home and away matches, when its standing is calculated, then the results are calculated correctly from that team's perspective.
-- Given scheduled matches involving a team, when I ask for its upcoming fixtures, then I get only scheduled matches involving that team.
-- Given multiple upcoming fixtures, when I ask for them, then the fixtures are ordered from the earliest date to the latest date.
-- Given a new completed match, when I calculate the team's standing again, then the new result is reflected in its statistics.
+- Given a team with a completed 2–0 home win, a completed 1–1 away draw, and a completed 0–3 away loss, when I ask for its standing statistics, then I get 3 matches played, 1 win, 1 draw, 1 loss, 4 points, 3 goals for, 4 goals against, and a goal difference of -1.
+- Given a team with no completed matches, when I ask for its standing statistics, then all its statistics are zero.
+- Given scheduled and completed matches involving several teams, when I ask for a team's upcoming fixtures, then I get only scheduled matches involving that team.
+- Given multiple upcoming fixtures on different dates, when I ask for them, then the fixtures are ordered from the earliest date to the latest date.
+- Given a team with no completed matches and a new completed 1–0 win added to its season, when I calculate its standing again, then I get 1 match played, 1 win, 0 draws, 0 losses, 3 points, 1 goal for, 0 goals against, and a goal difference of 1.
+- Given a team in the season that has no scheduled fixtures, when I ask for its upcoming fixtures, then I get an empty result indicating that no upcoming fixtures are available.
 
 #### Error Criteria
 
-
 - Given a team that is not part of the season, when I ask for its upcoming fixtures, then the operation reports an error.
-- Given a team that has no scheduled fixtures, when I ask for its upcoming fixtures, then the operation reports that no upcoming fixtures are available.
 
-### Story 4: View recent team form
+### Story 4: View Recent Team Form
 
 #### Statement
 
@@ -89,12 +75,13 @@ I suspect the hardest aspect of the project will be implementing the scoreline p
 
 #### Success Criteria
 
-- Given completed matches involving a team, when I ask for its recent form, then I get only completed matches involving that team.
-- Given more completed matches than the number I requested, when I ask for recent form, then I get only the requested number of most recent matches.
-- Given fewer completed matches than the number I requested, when I ask for recent form, then I get all of the completed matches that are available.
+- Given completed matches involving several teams, when I ask for a team's recent form, then I get only completed matches involving that team.
+- Given a team with five completed matches on different dates, when I request its three most recent matches, then I get exactly its three newest completed matches.
+- Given a team with two completed matches, when I request its five most recent matches, then I get both available completed matches.
 - Given completed matches on different dates, when I ask for recent form, then the newest matches are returned first.
 - Given scheduled and completed matches, when I ask for recent form, then scheduled matches are not included.
-- Given a newly completed match, when I ask for recent form again, then the new match is included and an older match can fall outside the requested range.
+- Given a team with no completed matches, when I ask for its recent form, then I get an empty result.
+- Given a team with at least three completed matches and a newly added completed match dated later than all of them, when I request its three most recent matches again, then I get the new match followed by the two previously newest matches.
 
 #### Error Criteria
 

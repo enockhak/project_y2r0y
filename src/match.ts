@@ -18,8 +18,7 @@ export function makeMatch(
 	date: Date,
 	status: MatchStatus,
 	homeScore?: number,
-	awayScore?: number,
-): Result<Match, string> {
+	awayScore?: number,): Result<Match, string> {
 	if (homeTeam.id === awayTeam.id) {
 		return { ok: false, error: "Home team and away team cannot be the same" };
 	}

@@ -2,6 +2,7 @@ import type { Match } from "./match";
 import type { Result } from "./result";
 import type { Team } from "./team";
 
+
 export type Season = {
 	seasonName: string;
 	teams: Team[];
@@ -19,6 +20,20 @@ export type Standing = {
 	goalDifference: number;
 	points: number;
 };
+/**
+ * Creates a new season with the specified name, teams, and matches.
+ * Invariant:
+ * - The season name must be a non-empty string.
+ * - The teams array must contain at least two unique teams.
+ * Precondition
+ * -Matches array must have at least two teams
+ * Postcondition
+ * - The returned season has the specified name, teams, and matches.
+ * @param seasonName 
+ * @param teams 
+ * @param matches 
+ * @returns 
+ */
 export function makeSeason(seasonName: string, teams: Team[], matches: Match[]): Result<Season, string> {
 	if (teams.length < 2) {
 		return { ok: false, error: "A season must have at least two teams" };

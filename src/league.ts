@@ -4,7 +4,17 @@ import type { Season } from "./season";
 type League = {
 	seasons: Season[];
 };
-
+/**
+ * Create a league with the specified seasons.
+ * Invariant
+ * - The seasons array must contain at least one unique season.
+ * Precondtion
+ * -none
+ * Postcondition
+ * - The returned league has the specified seasons.
+ * @param seasons 
+ * @returns 
+ */
 export function makeLeague(seasons: Season[]): Result<League, string> {
 	if (seasons.length === 0) {
 		return { ok: false, error: "A league must have at least one season" };

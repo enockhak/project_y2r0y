@@ -12,7 +12,7 @@ export type Team = {
  * - The name must be a non-empty string.
  * - The city must be a non-empty string.
  * Precondition
- * -
+ * -none
  * Postcondition
  * - The returned team has the specified ID, name, and city.
  * @param id 

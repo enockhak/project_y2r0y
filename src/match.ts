@@ -11,7 +11,22 @@ export type Match = {
 	homeScore?: number;
 	awayScore?: number;
 };
-
+/**
+ * Creates a new match with the specified teams, date, and status.
+ * Invariant
+ * - The home team and away team must be different.
+ * Precondition
+ * -none
+ * Postcondition
+ * - The returned match has the specified teams, date, and status.
+ * @param homeTeam 
+ * @param awayTeam 
+ * @param date 
+ * @param status 
+ * @param homeScore 
+ * @param awayScore 
+ * @returns Match
+ */
 export function makeMatch(
 	homeTeam: Team,
 	awayTeam: Team,

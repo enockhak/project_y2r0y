@@ -3,10 +3,22 @@ import type { Result } from "./result";
 import type { Team } from "./team";
 
 
-export type Season = {
-	seasonName: string;
-	teams: Team[];
-	matches: Match[];
+export class Season {
+	private seasonName: string;
+    private teams: Map <string,Team>;
+	private matches: Set <Match>;
+    public constructor (seasonName: string, teams: Map <string, Team>, matches: Set <Match>) {
+        if (teams.size < 2) {
+            throw new Error("A season must have at least two teams");
+        }
+        const uniqueTeams = new Set(teams.values().map((t) => t.getId()));
+        if (uniqueTeams.size !== teams.size) {
+            throw new Error("Each team in a season must be unique");
+        }
+        this.seasonName = seasonName;
+        this.teams = teams;
+        this.matches = matches;
+    };
 };
 
 export type Standing = {

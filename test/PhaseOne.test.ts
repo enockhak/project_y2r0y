@@ -1,43 +1,46 @@
 import { beforeEach, describe, expect, test } from "vitest";
 import { makeLeague } from "../src/league";
-import { makeMatch } from "../src/match";
+import { Match } from "../src/match";
 import { getRecentForm, getStanding, getUpcomingFixtures, makeSeason } from "../src/season";
-import type { Team } from "../src/team";
-import { makeTeam } from "../src/team";
+import { Team } from "../src/team";
 
 let arsenal: Team;
 let liverpool: Team;
 let chelsea: Team;
 
 beforeEach(() => {
-	const arsenalResult = makeTeam("ARS", "Arsenal", "London");
-	const liverpoolResult = makeTeam("LIV", "Liverpool", "Liverpool");
-	const chelseaResult = makeTeam("CHE", "Chelsea", "London");
-	if (arsenalResult.ok && liverpoolResult.ok && chelseaResult.ok) {
-		arsenal = arsenalResult.value;
-		liverpool = liverpoolResult.value;
-		chelsea = chelseaResult.value;
-	}
+	const arsenalResult = new Team("ARS", "Arsenal", "London");
+	const liverpoolResult = new Team("LIV", "Liverpool", "Liverpool");
+	const chelseaResult = new Team("CHE", "Chelsea", "London");
+
+	arsenal = arsenalResult;
+	liverpool = liverpoolResult;
+	chelsea = chelseaResult;
 });
 
 describe("Team construction", () => {
 	test("should initialize with a valid  Premier League team", () => {
-		const result = makeTeam("ARS", "Arsenal", "London");
-		expect(result.ok).toBe(true);
+		const result = new Team("ARS", "Arsenal", "London");
+		expect(result).toBeInstanceOf(Team);
 	});
 	test("rejects invalid team data", () => {
-		const result = makeTeam("", "", "");
-		expect(result.ok).toBe(false);
+		expect(() => new Team("", "", "")).to.throw("Invalid team data");
+	});
+    test("rejects invalid team with empty ID", () => {
+		expect(() => new Team("", "Arsenal", "London")).to.throw("Invalid team data");
+	});
+      test(" to include", () => {
+		const result = new Team("CHE", "Chelsea", "London");
+		expect(result.getName()).to.deep.equal("Chelsea");
 	});
 });
 describe("Match construction", () => {
 	test("creates a valid scheduled match", () => {
-		const result = makeMatch(arsenal, liverpool, new Date(), "scheduled");
-		expect(result.ok).toBe(true);
+        const result = new Match(arsenal, liverpool, new Date(), "scheduled")
+		expect(result).toBeInstanceOf(Match);
 	});
 	test("rejects invalid match data", () => {
-		const result = makeMatch(arsenal, arsenal, new Date(), "completed", 0, 0);
-		expect(result.ok).toBe(false);
+		expect(() => new Match(arsenal, arsenal, new Date(), "completed", 0, 0)).toThrow("Home team and away team cannot be the same");
 	});
 });
 
@@ -78,8 +81,8 @@ describe("League construction", () => {
 
 describe("Team standing", () => {
 	test("should display the correct standing from completed matches", () => {
-		const firstMatch = makeMatch(arsenal, chelsea, new Date(), "completed", 2, 0);
-		const secondMatch = makeMatch(liverpool, arsenal, new Date(), "completed", 1, 1);
+		const firstMatch = new Match(arsenal, chelsea, new Date(), "completed", 2, 0);
+		const secondMatch = new Match(liverpool, arsenal, new Date(), "completed", 1, 1);
 		expect(firstMatch.ok).toBe(true);
 		expect(secondMatch.ok).toBe(true);
 		if (firstMatch.ok && secondMatch.ok) {
@@ -118,9 +121,9 @@ describe("Team standing", () => {
 
 describe("upcoming fixtures", () => {
 	test("returns the earliest scheduled fixture for a team", () => {
-		const earlierMatch = makeMatch(arsenal, chelsea, new Date("2026-10-10"), "scheduled");
+		const earlierMatch = new Match(arsenal, chelsea, new Date("2026-10-10"), "scheduled");
 
-		const laterMatch = makeMatch(arsenal, liverpool, new Date("2026-10-20"), "scheduled");
+		const laterMatch = new Match(arsenal, liverpool, new Date("2026-10-20"), "scheduled");
 
 		if (earlierMatch.ok && laterMatch.ok) {
 			const seasonResult = makeSeason(
@@ -139,7 +142,7 @@ describe("upcoming fixtures", () => {
 	});
 
 	test("reports an error when a team does not exist", () => {
-		const unitedResult = makeTeam("MUN", "Manchester United", "Manchester");
+		const unitedResult = new Team("MUN", "Manchester United", "Manchester");
 
 		if (unitedResult.ok) {
 			const united = unitedResult.value;
@@ -156,17 +159,17 @@ describe("upcoming fixtures", () => {
 });
 describe("Recent form", () => {
 	test("returns only the five most recent completed matches", () => {
-		const match1 = makeMatch(arsenal, chelsea, new Date("2026-08-01"), "completed", 2, 0);
+		const match1 = new Match(arsenal, chelsea, new Date("2026-08-01"), "completed", 2, 0);
 
-		const match2 = makeMatch(arsenal, liverpool, new Date("2026-08-10"), "completed", 1, 1);
+		const match2 = new Match(arsenal, liverpool, new Date("2026-08-10"), "completed", 1, 1);
 
-		const match3 = makeMatch(chelsea, arsenal, new Date("2026-08-20"), "completed", 0, 1);
+		const match3 = new Match(chelsea, arsenal, new Date("2026-08-20"), "completed", 0, 1);
 
-		const match4 = makeMatch(arsenal, liverpool, new Date("2026-09-01"), "completed", 3, 1);
+		const match4 = new Match(arsenal, liverpool, new Date("2026-09-01"), "completed", 3, 1);
 
-		const match5 = makeMatch(liverpool, arsenal, new Date("2026-09-10"), "completed", 2, 0);
+		const match5 = new Match(liverpool, arsenal, new Date("2026-09-10"), "completed", 2, 0);
 
-		const match6 = makeMatch(liverpool, chelsea, new Date("2026-09-20"), "completed", 2, 2);
+		const match6 = new Match(liverpool, chelsea, new Date("2026-09-20"), "completed", 2, 2);
 
 		if (match1.ok && match2.ok && match3.ok && match4.ok && match5.ok && match6.ok) {
 			const seasonResult = makeSeason(
@@ -190,11 +193,11 @@ describe("Recent form", () => {
 	});
 
 	test("returns all available matches when fewer than five exist", () => {
-		const match1 = makeMatch(arsenal, chelsea, new Date("2026-08-01"), "completed", 2, 0);
+		const match1 = new Match(arsenal, chelsea, new Date("2026-08-01"), "completed", 2, 0);
 
-		const match2 = makeMatch(arsenal, liverpool, new Date("2026-08-10"), "completed", 1, 1);
+		const match2 = new Match(arsenal, liverpool, new Date("2026-08-10"), "completed", 1, 1);
 
-		const match3 = makeMatch(chelsea, arsenal, new Date("2026-08-20"), "completed", 0, 1);
+		const match3 = new Match(chelsea, arsenal, new Date("2026-08-20"), "completed", 0, 1);
 
 		if (match1.ok && match2.ok && match3.ok) {
 			const seasonResult = makeSeason(
@@ -212,9 +215,9 @@ describe("Recent form", () => {
 	});
 
 	test("does not include scheduled matches in recent form", () => {
-		const completedMatch = makeMatch(arsenal, chelsea, new Date("2026-09-01"), "completed", 2, 0);
+		const completedMatch = new Match(arsenal, chelsea, new Date("2026-09-01"), "completed", 2, 0);
 
-		const scheduledMatch = makeMatch(arsenal, liverpool, new Date("2026-10-01"), "scheduled");
+		const scheduledMatch = new Match(arsenal, liverpool, new Date("2026-10-01"), "scheduled");
 
 		if (completedMatch.ok && scheduledMatch.ok) {
 			const seasonResult = makeSeason(

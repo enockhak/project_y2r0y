@@ -2,7 +2,7 @@
 
 The EPL Table Prediction App will help football fans follow an English Premier League season by organising team information, match results, and upcoming fixtures. Users will be able to store teams and season matches, view a team's season statistics and upcoming fixtures, and review its most recent completed matches. This will help fans understand how their teams are performing throughout the season.
 
-I enjoy following English football and watching matches with friends. My previous projects included simple websites about football players, and this project will allow me to explore football data in greater depth. Although the project's name reflects my interest in England champion prediction, the current scope focuses on the four user stories below. Prediction models and season simulations are possible future extensions. Phase 1 focuses on implementing and testing the model without a user interface.
+I enjoy following England football and watching matches with friends. My previous projects included simple websites about football players, and this project will allow me to explore football data in greater depth. Although the project's name reflects my interest in England champion prediction, the current scope focuses on the four user stories below. Prediction models and season simulations are possible future extensions. Phase 1 focuses on implementing and testing the model without a user interface.
 
 ## User Interview
 
@@ -86,3 +86,31 @@ I learned that football fun wants to see the upcoming fixture schedules and then
 #### Error Criteria
 
 - Given a team that is not part of the season, when I ask for its recent form, then the operation reports an error.
+
+### Story 5: Saving Football Data
+#### Statement
+
+As a football fan, I want my teams and season matches to be saved automatically after I change them so that I can continue using them after the application restarts.
+
+#### Success Criteria
+
+- After an accepted change, the application saves the updated football collection to a file.
+- The saved collection includes the information needed to restore the teams and matches.
+
+#### Error Criteria
+
+- If the application cannot write the save file, it reports an error instead of reporting that the data was saved successfully.
+
+### Story 6: Restoring Football Data
+#### Statement
+
+As a football fan, I want my previously saved teams and season matches to be restored when the application starts so that I do not have to enter them again.
+
+#### Success Criteria
+
+- When a valid save file exists, the application restores the saved football collection.
+- When no save file exists, the application starts with an empty collection.
+
+#### Error Criteria
+
+- If the save file cannot be read, contains invalid JSON, or contains data that violates the model’s rules, the application reports an error and refuses to load that data.

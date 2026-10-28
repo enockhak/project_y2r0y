@@ -1,3 +1,7 @@
+import { League } from "../league";
+import type { Season } from "../season";
+import { readJsonFile, writeJsonFile } from "./persistence";
+
 /**
  * The state your handlers work on. Every handler receives this state.
  *
@@ -6,6 +10,8 @@
  */
 export type AppService = {
 	name: string;
+    league: League;
+    savePath:string;
 };
 
 /**
@@ -15,7 +21,12 @@ export type AppService = {
  *
  * @returns the service handlers will be given
  */
-export async function startService(): Promise<AppService> {
-	await Promise.resolve(); // in Phase 2, load saved state here
-	return { name: "210-project" };
+export async function startService(savePath:string = "data/league.json"): Promise<AppService> {
+    const saved = await readJsonFile(savePath);
+    if (!saved.ok) {
+        throw new Error("Failed to read saved state");
+    }
+    //const load = await writeJsonFile(savePath, { seasons: [] });
+	//await Promise.resolve(); // in Phase 2, load saved state here
+	return { name: "210-project", league: new League(new Map<string, Season>()), savePath };
 }

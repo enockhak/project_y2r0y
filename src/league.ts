@@ -6,9 +6,6 @@ export class League {
 
 	public constructor(seasons: Map<string, Season>) {
       
-        if (seasons.size === 0) {
-            throw new Error("A league must have at least one season");
-	}
       const seasonMap = new Map<string, Season>();
       for (const season of seasons.values()) {
         const name = season.getSeasonName()
@@ -19,6 +16,9 @@ export class League {
       }
     this.seasons = seasonMap;
 
+    }
+    public getSeason():Season[] {
+        return Array.from(this.seasons.values());
     }
 };
 /**

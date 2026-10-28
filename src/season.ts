@@ -3,24 +3,6 @@ import type { Result } from "./result";
 import type { Team } from "./team";
 
 
-export class Season {
-	private seasonName: string;
-    private teams: Map <string,Team>;
-	private matches: Set <Match>;
-    public constructor (seasonName: string, teams: Map <string, Team>, matches: Set <Match>) {
-        if (teams.size < 2) {
-            throw new Error("A season must have at least two teams");
-        }
-        const uniqueTeams = new Set(teams.values().map((t) => t.getId()));
-        if (uniqueTeams.size !== teams.size) {
-            throw new Error("Each team in a season must be unique");
-        }
-        this.seasonName = seasonName;
-        this.teams = teams;
-        this.matches = matches;
-    };
-};
-
 export type Standing = {
 	team: Team;
 	played: number;
@@ -32,6 +14,140 @@ export type Standing = {
 	goalDifference: number;
 	points: number;
 };
+
+export class Season {
+	private seasonName: string;
+    private teams: Map <string,Team>;
+	private matches: Set <Match>;
+    public constructor (seasonName: string, teams: Map <string, Team>, matches: Set <Match>) {
+        if (teams.size < 2) {
+            throw new Error("A season must have at least two teams");
+        }
+        // const uniqueTeams = new Set(teams.values().map((t) => t.getId()));
+        // if (uniqueTeams.size !== teams.size) {
+        //     throw new Error("Each team in a season must be unique");
+        // }
+        const teamMap = new Map<string, Team>();
+
+        for (const team of teams.values()) {
+
+        if (teamMap.has(team.getId())) {
+            throw new Error("Each team in a season must be unique");
+        }
+         teamMap.set(team.getId(), team);
+        }
+        if (seasonName.length === 0) {
+            throw new Error("Season name cannot be empty");
+        }
+
+        this.seasonName = seasonName;
+        this.teams = teamMap;
+        this.matches = new Set(matches);
+    };
+    public getSeasonName(): string{
+        return this.seasonName;
+    }
+
+ public getUpcomingFixtures(team: Team): Result<Match[], string> {
+	const teamExists = this.teams.has(team.getId());
+
+	if (!teamExists) {
+		return {
+			ok: false,
+			error: "Team is not found",
+		};
+	}
+    const matchArray = Array.from(this.matches);
+	const upcomingFixtures = matchArray.filter(
+		(m) => m.getStatus() === "scheduled" && (m.getHomeTeam().getId() === team.getId() || m.getAwayTeam().getId() === team.getId()),
+	);
+
+	if (upcomingFixtures.length === 0) {
+		return {
+			ok: true,
+			value: [],
+		};
+	}
+
+	
+	// sort upcomingFixtures by earliest date first
+	const sortedUpcomingFixtures = upcomingFixtures.sort((a, b) => a.getDate().getTime() - b.getDate().getTime());
+
+	return {
+		ok: true,
+		value: sortedUpcomingFixtures,
+	};
+}
+
+public getRecentForm(team: Team, count: number): Match[] {
+    if (!this.teams.has(team.getId())) {
+	throw new Error("Team is not in this season");
+}
+    const matchArray = Array.from(this.matches);
+	const completedMatches = matchArray.filter((match) => match.getStatus() === "completed");
+
+	const teamMatches = completedMatches.filter(
+		(match) => match.getHomeTeam().getId() === team.getId() || match.getAwayTeam().getId() === team.getId(),
+	);
+
+	// Sort matches by date latest to oldest (newest first)
+	const sortedTeamMatches = teamMatches.sort((a, b) => b.getDate().getTime() - a.getDate().getTime());
+
+	// Return the specified number of most recent matches
+	return sortedTeamMatches.slice(0, count);
+
+}
+
+
+public getStanding(team: Team): Standing {
+	let played = 0;
+	let wins = 0;
+	let draws = 0;
+	let losses = 0;
+	let goalsFor = 0;
+	let goalsAgainst = 0;
+	let goalDifference = 0;
+	let points = 0;
+	for (const match of this.matches) {
+        const homeScore = match.getHomeScore();
+        const awayScore = match.getAwayScore();
+
+		if (match.getStatus() !== "completed" || homeScore === undefined || awayScore === undefined) {
+			continue;
+		}
+		if (match.getHomeTeam().getId() === team.getId()) {
+			played++;
+			goalsFor += homeScore;
+			goalsAgainst += awayScore;
+			if (homeScore > awayScore) {
+				wins++;
+				points += 3;
+			} else if (homeScore === awayScore) {
+				draws++;
+				points += 1;
+			} else {
+				losses++;
+			}
+		} else if (match.getAwayTeam().getId() === team.getId()) {
+			played++;
+			goalsFor += awayScore;
+			goalsAgainst += homeScore;
+			if (awayScore > homeScore) {
+				wins++;
+				points += 3;
+			} else if (awayScore === homeScore) {
+				draws++;
+				points += 1;
+			} else {
+				losses++;
+			}
+		}
+	}
+	goalDifference = goalsFor - goalsAgainst;
+	return { team, played, wins, draws, losses, goalsFor, goalsAgainst, goalDifference, points };
+}
+};
+
 /**
  * Creates a new season with the specified name, teams, and matches.
  * Invariant:
@@ -41,23 +157,19 @@ export type Standing = {
  * -Matches array must have at least two teams
  * Postcondition
  * - The returned season has the specified name, teams, and matches.
- * @param seasonName 
- * @param teams 
- * @param matches 
- * @returns 
- */
-export function makeSeason(seasonName: string, teams: Team[], matches: Match[]): Result<Season, string> {
-	if (teams.length < 2) {
-		return { ok: false, error: "A season must have at least two teams" };
-	}
 
-	const uniqueTeams = new Set(teams.map((t) => t.id));
-	if (uniqueTeams.size !== teams.length) {
-		return { ok: false, error: "Each team in a season must be unique" };
-	}
+// export function new Season(seasonName: string, teams: Team[], matches: Match[]): Result<Season, string> {
+// 	if (teams.length < 2) {
+// 		return { ok: false, error: "A season must have at least two teams" };
+// 	}
 
-	return { ok: true, value: { seasonName, teams, matches } };
-}
+// 	const uniqueTeams = new Set(teams.map((t) => t.id));
+// 	if (uniqueTeams.size !== teams.length) {
+// 		return { ok: false, error: "Each team in a season must be unique" };
+// 	}
+
+// 	return { ok: true, value: { easonName, teams, matches } };
+// }
 /**
  * Gets the standing of a team in a season
  *
@@ -68,10 +180,7 @@ export function makeSeason(seasonName: string, teams: Team[], matches: Match[]):
  * 
  * Postcondition:
  * - The returned object will contain the standing information for the team
- * @param season 
- * @param team 
- * @returns Standing
- */
+
 
 export function getStanding(season: Season, team: Team): Standing {
 	let played = 0;
@@ -126,40 +235,37 @@ export function getStanding(season: Season, team: Team): Standing {
  * - The season must contain the team
  * Postcondition:
  * - The returned array will contain all upcoming fixtures for the team
- * @param season 
- * @param team 
- * @returns Match[]
- */
-export function getUpcomingFixtures(season: Season, team: Team): Result<Match[], string> {
-	const teamExists = season.teams.some((t) => t.id === team.id);
+// //  */
+// export function getUpcomingFixtures(season: Season, team: Team): Result<Match[], string> {
+// 	const teamExists = season.teams.some((t) => t.id === team.id);
 
-	if (!teamExists) {
-		return {
-			ok: false,
-			error: "Team is not in this season",
-		};
-	}
+// 	if (!teamExists) {
+// 		return {
+// 			ok: false,
+// 			error: "Team is not in this season",
+// 		};
+// 	}
 
-	const upcomingFixtures = season.matches.filter(
-		(match) => match.status === "scheduled" && (match.homeTeam.id === team.id || match.awayTeam.id === team.id),
-	);
+// 	const upcomingFixtures = season.matches.filter(
+// 		(match) => match.status === "scheduled" && (match.homeTeam.id === team.id || match.awayTeam.id === team.id),
+// 	);
 
-	if (upcomingFixtures.length === 0) {
-		return {
-			ok: false,
-			error: "No upcoming fixtures found",
-		};
-	}
+// 	if (upcomingFixtures.length === 0) {
+// 		return {
+// 			ok: false,
+// 			error: "No upcoming fixtures found",
+// 		};
+// 	}
 
-	// next challenge:
-	// sort upcomingFixtures by earliest date first
-	const sortedUpcomingFixtures = upcomingFixtures.sort((a, b) => a.date.getTime() - b.date.getTime());
+// 	// next challenge:
+// 	// sort upcomingFixtures by earliest date first
+// 	const sortedUpcomingFixtures = upcomingFixtures.sort((a, b) => a.date.getTime() - b.date.getTime());
 
-	return {
-		ok: true,
-		value: sortedUpcomingFixtures,
-	};
-}
+// 	return {
+// 		ok: true,
+// 		value: sortedUpcomingFixtures,
+// 	};
+// }
 /**
  * Gets the recent form of a team in a season
  * Invariants:
@@ -170,21 +276,18 @@ export function getUpcomingFixtures(season: Season, team: Team): Result<Match[],
  * -count must >= 0
  * Postcondition
  * - The returned array will contain at most 'count' matches
- * @param season 
- * @param team 
- * @param count 
- * @returns Match[]
- */
-export function getRecentForm(season: Season, team: Team, count: number): Match[] {
-	const completedMatches = season.matches.filter((match) => match.status === "completed");
 
-	const teamMatches = completedMatches.filter(
-		(match) => match.homeTeam.id === team.id || match.awayTeam.id === team.id,
-	);
+//  */
+// export function getRecentForm(season: Season, team: Team, count: number): Match[] {
+// 	const completedMatches = season.matches.filter((match) => match.status === "completed");
 
-	// Sort matches by date latest to oldest (newest first)
-	const sortedTeamMatches = teamMatches.sort((a, b) => b.date.getTime() - a.date.getTime());
+// 	const teamMatches = completedMatches.filter(
+// 		(match) => match.homeTeam.id === team.id || match.awayTeam.id === team.id,
+// 	);
 
-	// Return the specified number of most recent matches
-	return sortedTeamMatches.slice(0, count);
-}
+// 	// Sort matches by date latest to oldest (newest first)
+// 	const sortedTeamMatches = teamMatches.sort((a, b) => b.date.getTime() - a.date.getTime());
+
+// 	// Return the specified number of most recent matches
+// 	return sortedTeamMatches.slice(0, count);
+// }

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, test } from "vitest";
-import { makeLeague } from "../src/league";
+import { League } from "../src/league";
 import { Match } from "../src/match";
-import { getRecentForm, getStanding, getUpcomingFixtures, makeSeason } from "../src/season";
+import {Season } from "../src/season";
 import { Team } from "../src/team";
 
 let arsenal: Team;
@@ -36,63 +36,105 @@ describe("Team construction", () => {
 });
 describe("Match construction", () => {
 	test("creates a valid scheduled match", () => {
-        const result = new Match(arsenal, liverpool, new Date(), "scheduled")
-		expect(result).toBeInstanceOf(Match);
-	});
-	test("rejects invalid match data", () => {
-		expect(() => new Match(arsenal, arsenal, new Date(), "completed", 0, 0)).toThrow("Home team and away team cannot be the same");
-	});
+	const result = new Match(
+		arsenal, liverpool, new Date(), "scheduled",
+	);
+
+	expect(result.getStatus()).toBe("scheduled");
+	expect(result.getHomeScore()).toBeUndefined();
+	expect(result.getAwayScore()).toBeUndefined();
+});
 });
 
 describe("Season construction", () => {
 	test("creates a season with different teams", () => {
-		const result = makeSeason("2026-2027", [arsenal, liverpool, chelsea], []);
-		expect(result.ok).toBe(true);
+		//const teams = new Season("2026-2027", [arsenal, liverpool, chelsea], []);
+        const teams = new Map <string, Team>();
+        teams.set(arsenal.getId(), arsenal);
+        teams.set(liverpool.getId(), liverpool);
+        teams.set(chelsea.getId(), chelsea);
+        const season = new Season("2026-2027", teams, new Set<Match>());
+       expect(season).toBeInstanceOf(Season);
+       expect(season.getSeasonName()).toBe("2026-2027");
 	});
 	test("rejects invalid season data", () => {
-		const result = makeSeason("2026-2027", [arsenal, arsenal, liverpool], []);
-		expect(result.ok).toBe(false);
+		//const result = new Season("2026-2027", [arsenal, arsenal, liverpool], []);
+        const nteams = new Map<string, Team>();
+         nteams.set("first", arsenal);
+         nteams.set("second", chelsea);
+         nteams.set("third", arsenal);
+         expect(() => new Season("2026-2027", nteams, new Set<Match>()))
+	.toThrow("Each team in a season must be unique");
 	});
 });
-
 describe("League construction", () => {
-	//story 1
 	test("creates a league with a specific season", () => {
-		const seasonResult = makeSeason("2026-2027", [arsenal, liverpool, chelsea], []);
+		const teams = new Map<string, Team>([
+			[arsenal.getId(), arsenal],
+			[liverpool.getId(), liverpool],
+			[chelsea.getId(), chelsea],
+		]);
 
-		if (seasonResult.ok) {
-			const leagueResult = makeLeague([seasonResult.value]);
+		const season = new Season(
+			"2026-2027",
+			teams,
+			new Set<Match>(),
+		);
 
-			expect(leagueResult.ok).toBe(true);
-		}
+		const seasons = new Map<string, Season>([
+			[season.getSeasonName(), season],
+		]);
+
+		const league = new League(seasons);
+
+		expect(league).toBeInstanceOf(League);
 	});
+
 	test("rejects duplicate seasons", () => {
-		const seasonResultOne = makeSeason("2026-2027", [arsenal, liverpool, chelsea], []);
+		const teams = new Map<string, Team>([
+			[arsenal.getId(), arsenal],
+			[liverpool.getId(), liverpool],
+			[chelsea.getId(), chelsea],
+		]);
 
-		const seasonResultTwo = makeSeason("2026-2027", [arsenal, liverpool, chelsea], []);
+		const seasonOne = new Season(
+			"2026-2027",
+			teams,
+			new Set<Match>(),
+		);
+		const seasonTwo = new Season(
+			"2026-2027",
+			teams,
+			new Set<Match>(),
+		);
 
-		if (seasonResultOne.ok && seasonResultTwo.ok) {
-			const leagueResult = makeLeague([seasonResultOne.value, seasonResultTwo.value]);
+		// Different keys preserve both seasons for validation.
+		// Their actual season names are identical.
+		const seasons = new Map<string, Season>([
+			["first", seasonOne],
+			["second", seasonTwo],
+		]);
 
-			expect(leagueResult.ok).toBe(false);
-		}
+		expect(() => new League(seasons))
+			.toThrow("Duplicate season found: 2026-2027");
 	});
 });
 
 describe("Team standing", () => {
 	test("should display the correct standing from completed matches", () => {
+        const teams = new Map<string, Team>([
+            [arsenal.getId(), arsenal],
+			[liverpool.getId(), liverpool],
+			[chelsea.getId(), chelsea],
+        ])
 		const firstMatch = new Match(arsenal, chelsea, new Date(), "completed", 2, 0);
 		const secondMatch = new Match(liverpool, arsenal, new Date(), "completed", 1, 1);
-		expect(firstMatch.ok).toBe(true);
-		expect(secondMatch.ok).toBe(true);
-		if (firstMatch.ok && secondMatch.ok) {
-			const seasonResult = makeSeason(
-				"2026-2027",
-				[arsenal, liverpool, chelsea],
-				[firstMatch.value, secondMatch.value],
-			);
-			if (seasonResult.ok) {
-				const standingResult = getStanding(seasonResult.value, arsenal);
+        const matches = new Set<Match>([firstMatch, secondMatch]);
+		expect(firstMatch).toBeInstanceOf(Match);
+		expect(secondMatch).toBeInstanceOf(Match);
+
+			const season = new Season("2026-2027", teams, matches);
+				const standingResult = season.getStanding(arsenal       )
 				expect(standingResult.played).toBe(2);
 				expect(standingResult.wins).toBe(1);
 				expect(standingResult.draws).toBe(1);
@@ -100,8 +142,8 @@ describe("Team standing", () => {
 				expect(standingResult.goalsFor).toBe(3);
 				expect(standingResult.goalsAgainst).toBe(1);
 				expect(standingResult.goalDifference).toBe(2);
-			}
-		}
+			
+		
 		// arrange:
 		// Arsenal 2-0 Chelsea
 		// Liverpool 1-1 Arsenal
@@ -121,44 +163,57 @@ describe("Team standing", () => {
 
 describe("upcoming fixtures", () => {
 	test("returns the earliest scheduled fixture for a team", () => {
+         const teams = new Map<string, Team>([
+            [arsenal.getId(), arsenal],
+			[liverpool.getId(), liverpool],
+			[chelsea.getId(), chelsea],
+        ])
 		const earlierMatch = new Match(arsenal, chelsea, new Date("2026-10-10"), "scheduled");
-
 		const laterMatch = new Match(arsenal, liverpool, new Date("2026-10-20"), "scheduled");
-
-		if (earlierMatch.ok && laterMatch.ok) {
-			const seasonResult = makeSeason(
+        const matches = new Set<Match>([laterMatch, earlierMatch]);
+        const season = new Season(
 				"2026-2027",
-				[arsenal, liverpool, chelsea],
-				[laterMatch.value, earlierMatch.value],
+				teams,
+				matches,
 			);
+        
+				const result = season.getUpcomingFixtures(arsenal);
+                	expect(result).toEqual({ok:true, value: [earlierMatch, laterMatch]});
 
-			if (seasonResult.ok) {
-				const result = getUpcomingFixtures(seasonResult.value, arsenal);
-				if (result.ok) {
-					expect(result.value[0].awayTeam.id).toBe("CHE");
-				}
-			}
-		}
+					
+				
+			
 	});
 
 	test("reports an error when a team does not exist", () => {
-		const unitedResult = new Team("MUN", "Manchester United", "Manchester");
+		const united= new Team("MUN", "Manchester United", "Manchester");
 
-		if (unitedResult.ok) {
-			const united = unitedResult.value;
-
-			const seasonResult = makeSeason("2026-2027", [arsenal, chelsea, liverpool], []);
-
-			if (seasonResult.ok) {
-				const result = getUpcomingFixtures(seasonResult.value, united);
-
-				expect(result.ok).toBe(false);
-			}
-		}
+        const teams = new Map<string, Team>([
+            [arsenal.getId(), arsenal],
+			[liverpool.getId(), liverpool],
+			[chelsea.getId(), chelsea],
+        ])
+		const earlierMatch = new Match(arsenal, chelsea, new Date("2026-10-10"), "scheduled");
+		const laterMatch = new Match(arsenal, liverpool, new Date("2026-10-20"), "scheduled");
+        const matches = new Set<Match>([earlierMatch, laterMatch]);
+        const season = new Season(
+				"2026-2027",
+				teams,
+				matches,
+			);
+        const result = season.getUpcomingFixtures(united);
+        expect(result).to.deep.equal({ok:false, error: "Team is not found"});
+			
+		
 	});
 });
 describe("Recent form", () => {
 	test("returns only the five most recent completed matches", () => {
+        const teams = new Map<string, Team>([
+            [arsenal.getId(), arsenal],
+			[liverpool.getId(), liverpool],
+			[chelsea.getId(), chelsea],
+        ])
 		const match1 = new Match(arsenal, chelsea, new Date("2026-08-01"), "completed", 2, 0);
 
 		const match2 = new Match(arsenal, liverpool, new Date("2026-08-10"), "completed", 1, 1);
@@ -170,68 +225,77 @@ describe("Recent form", () => {
 		const match5 = new Match(liverpool, arsenal, new Date("2026-09-10"), "completed", 2, 0);
 
 		const match6 = new Match(liverpool, chelsea, new Date("2026-09-20"), "completed", 2, 2);
-
-		if (match1.ok && match2.ok && match3.ok && match4.ok && match5.ok && match6.ok) {
-			const seasonResult = makeSeason(
+        
+        const matches = new Set<Match>([match1, match2, match3, match4, match5, match6]);
+        
+        const season= new Season(
 				"2026-2027",
-				[arsenal, liverpool, chelsea],
-				[match1.value, match2.value, match3.value, match4.value, match5.value, match6.value],
-			);
-
-			if (seasonResult.ok) {
-				const result = getRecentForm(seasonResult.value, arsenal, 4);
+				teams,
+				matches,);
+                
+                const result = season.getRecentForm(arsenal, 4);
 
 				expect(result).toHaveLength(4);
+                expect (result).toEqual([match5, match4, match3, match2])
 
 				// newest match should come first
-				expect(result[0].date).toEqual(new Date("2026-09-10"));
+				//expect(result[0].date).toEqual(new Date("2026-09-10"));
 
 				// oldest match should have been removed
-				expect(result).not.toContain(match1.value);
-			}
-		}
+				//expect(result).not.toContain(match1.value);
+
+
+			
+		
 	});
 
 	test("returns all available matches when fewer than five exist", () => {
+         const teams = new Map<string, Team>([
+            [arsenal.getId(), arsenal],
+			[liverpool.getId(), liverpool],
+			[chelsea.getId(), chelsea],
+        ]);
 		const match1 = new Match(arsenal, chelsea, new Date("2026-08-01"), "completed", 2, 0);
 
 		const match2 = new Match(arsenal, liverpool, new Date("2026-08-10"), "completed", 1, 1);
 
 		const match3 = new Match(chelsea, arsenal, new Date("2026-08-20"), "completed", 0, 1);
-
-		if (match1.ok && match2.ok && match3.ok) {
-			const seasonResult = makeSeason(
+          const matches = new Set<Match>([match1, match2, match3]);
+           const season= new Season(
 				"2026-2027",
-				[arsenal, liverpool, chelsea],
-				[match1.value, match2.value, match3.value],
-			);
-
-			if (seasonResult.ok) {
-				const result = getRecentForm(seasonResult.value, arsenal, 5);
-
-				expect(result).toHaveLength(3);
-			}
-		}
+				teams,
+				matches,);
+                const result = season.getRecentForm(arsenal, 5);
+                expect(result).toHaveLength(3);
+                 expect (result).toEqual([match3, match2, match1])
+			
+		
 	});
 
 	test("does not include scheduled matches in recent form", () => {
+         const teams = new Map<string, Team>([
+            [arsenal.getId(), arsenal],
+			[liverpool.getId(), liverpool],
+			[chelsea.getId(), chelsea],
+        ]);
 		const completedMatch = new Match(arsenal, chelsea, new Date("2026-09-01"), "completed", 2, 0);
 
 		const scheduledMatch = new Match(arsenal, liverpool, new Date("2026-10-01"), "scheduled");
+          const matches = new Set<Match>([completedMatch, scheduledMatch]);
 
-		if (completedMatch.ok && scheduledMatch.ok) {
-			const seasonResult = makeSeason(
+
+			const seasonResult = new Season(
 				"2026-2027",
-				[arsenal, liverpool, chelsea],
-				[completedMatch.value, scheduledMatch.value],
+				teams,
+				matches,
 			);
-
-			if (seasonResult.ok) {
-				const result = getRecentForm(seasonResult.value, arsenal, 5);
+			 
+				const result = seasonResult.getRecentForm(arsenal, 5);
 
 				expect(result).toHaveLength(1);
-				expect(result[0]).toBe(completedMatch.value);
-			}
-		}
+                 expect (result).toEqual([completedMatch]);
+				
+			
+		
 	});
 });

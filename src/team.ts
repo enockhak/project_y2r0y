@@ -22,7 +22,14 @@ export class Team  {
      public getCity():string {
         return this.city;
     }
- }
+    public checkTeam(other: Team): boolean {
+        if (this.id === other.getId()) {
+        return true;
+    } else {
+        return false;
+    }
+}
+}
 
 
 // /**

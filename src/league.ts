@@ -1,8 +1,25 @@
 import type { Result } from "./result";
-import type { Season } from "./season";
+import { Season } from "./season";
 
-type League = {
-	seasons: Season[];
+export class League {
+	private seasons: Map<string, Season>;
+
+	public constructor(seasons: Map<string, Season>) {
+      
+        if (seasons.size === 0) {
+            throw new Error("A league must have at least one season");
+	}
+      const seasonMap = new Map<string, Season>();
+      for (const season of seasons.values()) {
+        const name = season.getSeasonName()
+        if (seasonMap.has(name)) {
+            throw new Error(`Duplicate season found: ${name}`);
+        }
+        seasonMap.set(name, season);
+      }
+    this.seasons = seasonMap;
+
+    }
 };
 /**
  * Create a league with the specified seasons.
@@ -12,18 +29,17 @@ type League = {
  * -none
  * Postcondition
  * - The returned league has the specified seasons.
- * @param seasons 
- * @returns 
+
  */
-export function makeLeague(seasons: Season[]): Result<League, string> {
-	if (seasons.length === 0) {
-		return { ok: false, error: "A league must have at least one season" };
-	}
+// export function new League(seasons: Season[]): Result<League, string> {
+// 	if (seasons.length === 0) {
+// 		return { ok: false, error: "A league must have at least one season" };
+// 	}
 
-	const uniqueSeasons = new Set(seasons.map((s) => s.seasonName));
-	if (uniqueSeasons.size !== seasons.length) {
-		return { ok: false, error: "Each season in a league must be unique" };
-	}
+// 	const uniqueSeasons = new Set(seasons.map((s) => s.seasonName));
+// 	if (uniqueSeasons.size !== seasons.length) {
+// 		return { ok: false, error: "Each season in a league must be unique" };
+// 	}
 
-	return { ok: true, value: { seasons } };
-}
+// 	return { ok: true, value: { seasons } };
+// }

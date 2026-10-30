@@ -1,10 +1,9 @@
 import { fail, type HttpRequest, type HttpResponse, type Route, respond } from "./framework/router";
+import { saveLeague, seasonData, teamData } from "./persistence";
 import type { AppService } from "./service";
-import { parseSeason } from "./validate";
+import { parseSeason, parseTeam } from "./validate";
 
 //import { saveLeague, seasonData } from "./persistence";
-
-import { saveLeague, seasonData } from "./persistence";
 
 /**
  * The route table mapping routes to handlers. Routes are tried in order
@@ -13,6 +12,7 @@ import { saveLeague, seasonData } from "./persistence";
 export const routes: Route<AppService>[] = [
 	{ method: "GET", pattern: "/health", handler: getHealth },
 	{ method: "POST", pattern: "/seasons", handler: postSeason },
+	{ method: "POST", pattern: "/seasons/:seasonName/teams", handler: Postteam },
 ];
 
 /**
@@ -44,4 +44,29 @@ export async function postSeason(request: HttpRequest, service: AppService): Pro
 	}
 
 	return respond(201, seasonData(season));
+}
+
+export async function Postteam(request: HttpRequest, service: AppService): Promise<HttpResponse> {
+	const parsed = parseTeam(request.body);
+
+	if (!parsed.ok) {
+		return fail(400, parsed.error);
+	}
+	const season = service.league.getSeason(request.params.seasonName);
+	if (season === undefined) {
+		return fail(404, "Season not found");
+	}
+
+	const team = parsed.value;
+	const added = season.addTeam(team);
+
+	if (!added.ok) {
+		return fail(409, added.error);
+	}
+	const saved = await saveLeague(service.savePath, service.league);
+	if (!saved.ok) {
+		return fail(500, saved.error);
+	}
+
+	return respond(201, teamData(team));
 }

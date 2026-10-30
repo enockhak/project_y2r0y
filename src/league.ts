@@ -20,6 +20,10 @@ export class League {
 	public getSeasons(): Season[] {
 		return Array.from(this.seasons.values());
 	}
+	public getSeason(name: string): Season | undefined {
+		return this.seasons.get(name);
+	}
+
 	public addSeason(season: Season): Result<void, string> {
 		const name = season.getSeasonName();
 		if (this.seasons.has(name)) {

@@ -1,5 +1,6 @@
 import type { Match } from "./match";
-import type { Result } from "./result";
+//import type { Result } from "./result";
+import { err, ok, type Result } from "./result";
 
 //import { err, ok, type Result } from "./result";
 
@@ -54,6 +55,13 @@ export class Season implements SeasonDataSource {
 	}
 	public getMatches(): Match[] {
 		return Array.from(this.matches);
+	}
+	public addTeam(team: Team): Result<void, string> {
+		if (this.teams.has(team.getId())) {
+			return err("A team with that ID already exists in this season");
+		}
+		this.teams.set(team.getId(), team);
+		return ok(undefined);
 	}
 
 	public getUpcomingFixtures(team: Team): Result<Match[], string> {

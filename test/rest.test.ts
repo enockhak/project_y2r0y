@@ -1,0 +1,79 @@
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, beforeEach, expect, test } from "vitest";
+import { dispatch } from "../src/server/framework/router";
+import { seasonData } from "../src/server/persistence";
+import { routes } from "../src/server/routes";
+import { type AppService, startService } from "../src/server/service";
+
+let directory: string;
+let savePath: string;
+let service: AppService;
+
+const seasonBody = {
+	seasonName: "2026-2027",
+	teams: [
+		{ id: "ARS", name: "Arsenal", city: "London" },
+		{ id: "LIV", name: "Liverpool", city: "Liverpool" },
+	],
+	matches: [],
+};
+
+beforeEach(async () => {
+	directory = await mkdtemp(join(tmpdir(), "football-rest-"));
+	savePath = join(directory, "league.json");
+	service = await startService(savePath);
+});
+
+afterEach(async () => {
+	await rm(directory, { recursive: true, force: true });
+});
+
+test("creates a season and restores it after restart", async () => {
+	const response = await dispatch(routes, service, "POST", "/seasons", seasonBody);
+
+	expect(response.status).toBe(201);
+	expect(response.body).toEqual(seasonBody);
+
+	// A fresh service must recover data from the file.
+	const restarted = await startService(savePath);
+
+	expect(restarted.league.getSeasons().map(seasonData)).toEqual([seasonBody]);
+});
+
+test("rejects an invalid season without changing the league", async () => {
+	const response = await dispatch(routes, service, "POST", "/seasons", { ...seasonBody, teams: [] });
+
+	expect(response.status).toBe(400);
+	expect(response.body).toEqual({
+		error: "A season must have at least two teams",
+	});
+	expect(service.league.getSeasons()).toEqual([]);
+});
+
+test("rejects a duplicate season without replacing it", async () => {
+	const first = await dispatch(routes, service, "POST", "/seasons", seasonBody);
+	expect(first.status).toBe(201);
+
+	const duplicate = await dispatch(routes, service, "POST", "/seasons", seasonBody);
+
+	expect(duplicate.status).toBe(409);
+	expect(duplicate.body).toEqual({
+		error: "A season with that name already exists",
+	});
+	expect(service.league.getSeasons().map(seasonData)).toEqual([seasonBody]);
+});
+
+test("initialize the season by dispatching a POST request", async () => {
+	// Creating the season.
+	const created = await dispatch(routes, service, "POST", "/seasons", seasonBody);
+	expect(created.status).toBe(201);
+
+	const chelseaBody = { id: "CHE", name: "Chelsea", city: "London" };
+
+	//  Adding Chelsea.
+	const added = await dispatch(routes, service, "POST", "/seasons/2026-2027/teams", chelseaBody);
+	expect(added.status).toBe(201);
+	expect(added.body).toEqual(chelseaBody);
+});

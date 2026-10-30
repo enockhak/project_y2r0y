@@ -100,6 +100,27 @@ describe("League construction", () => {
 
 		expect(() => new League(seasons)).toThrow("Duplicate season found: 2026-2027");
 	});
+	test("adds a new season to the league", () => {
+		const teams = new Map<string, Team>([
+			[arsenal.getId(), arsenal],
+			[liverpool.getId(), liverpool],
+			[chelsea.getId(), chelsea],
+		]);
+
+		const season = new Season("2026-2027", teams, new Set<Match>());
+		//const seasons = new Map<string, Season>([[season.getSeasonName(), season]]);
+		const league = new League(new Map<string, Season>());
+		const result = league.addSeason(season);
+		expect(result.ok).toBe(true);
+		expect(league.getSeasons()).toEqual([season]);
+	});
+	// test ("adds a new season to the empty  league", () => {
+	//     const league = new League(new Map <string, Season> ());
+	//     const result = league.addSeason(season);
+	//     expect(result.ok).toBe(true);
+
+	//     expect(league.getSeasons()).toEqual([season]);
+	// });
 });
 
 describe("Team standing", () => {

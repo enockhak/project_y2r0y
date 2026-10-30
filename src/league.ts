@@ -1,4 +1,6 @@
-import type { Result } from "./result";
+//import type { Result } from "./result";
+
+import { err, ok, type Result } from "./result";
 import { Season } from "./season";
 
 export class League {
@@ -17,6 +19,14 @@ export class League {
 	}
 	public getSeasons(): Season[] {
 		return Array.from(this.seasons.values());
+	}
+	public addSeason(season: Season): Result<void, string> {
+		const name = season.getSeasonName();
+		if (this.seasons.has(name)) {
+			return err("A season with that name already exists");
+		}
+		this.seasons.set(name, season);
+		return ok(undefined);
 	}
 }
 

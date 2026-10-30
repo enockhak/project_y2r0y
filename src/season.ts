@@ -63,6 +63,16 @@ export class Season implements SeasonDataSource {
 		this.teams.set(team.getId(), team);
 		return ok(undefined);
 	}
+	public addMatch(match: Match): Result<void, string> {
+		// Check that both teams belong to this season.
+		// If either is missing, return an error.
+		// Otherwise, add the match and return success.
+		if (!this.teams.has(match.getHomeTeam().getId()) || !this.teams.has(match.getAwayTeam().getId())) {
+			return err("Both teams must belong to this season");
+		}
+		this.matches.add(match);
+		return ok(undefined);
+	}
 
 	public getUpcomingFixtures(team: Team): Result<Match[], string> {
 		const teamExists = this.teams.has(team.getId());

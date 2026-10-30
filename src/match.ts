@@ -11,43 +11,42 @@ export class Match {
 	private homeScore?: number;
 	private awayScore?: number;
 
-    public constructor (homeTeam: Team,
-	awayTeam: Team,
-	date: Date,
-	status: MatchStatus,
-	homeScore?: number,
-	awayScore?: number) {
-        if (homeTeam.getId() === awayTeam.getId()) {
-            throw new Error("Home team and away team cannot be the same");
-        }
-     this.homeTeam = homeTeam;
-	 this.awayTeam = awayTeam;
-	 this.date = date;
-	 this.status = status;
-	 this.homeScore = homeScore;
-	 this.awayScore = awayScore; 
-    
-}
-public getHomeTeam(): Team {
-    return this.homeTeam;
-}
-public getAwayTeam(): Team {
-    return this.awayTeam;
-}
-public getDate(): Date {
-    return this.date;
-}
-public getStatus(): MatchStatus {
-    return this.status;
-}
-public getHomeScore(): number | undefined {
-    return this.homeScore;
-}
-public getAwayScore(): number | undefined {
-    return this.awayScore;
-}
-
-
+	public constructor(
+		homeTeam: Team,
+		awayTeam: Team,
+		date: Date,
+		status: MatchStatus,
+		homeScore?: number,
+		awayScore?: number,
+	) {
+		if (homeTeam.getId() === awayTeam.getId()) {
+			throw new Error("Home team and away team cannot be the same");
+		}
+		this.homeTeam = homeTeam;
+		this.awayTeam = awayTeam;
+		this.date = date;
+		this.status = status;
+		this.homeScore = homeScore;
+		this.awayScore = awayScore;
+	}
+	public getHomeTeam(): Team {
+		return this.homeTeam;
+	}
+	public getAwayTeam(): Team {
+		return this.awayTeam;
+	}
+	public getDate(): Date {
+		return this.date;
+	}
+	public getStatus(): MatchStatus {
+		return this.status;
+	}
+	public getHomeScore(): number | undefined {
+		return this.homeScore;
+	}
+	public getAwayScore(): number | undefined {
+		return this.awayScore;
+	}
 }
 
 // /**
@@ -58,12 +57,12 @@ public getAwayScore(): number | undefined {
 //  * -none
 //  * Postcondition
 //  * - The returned match has the specified teams, date, and status.
-//  * @param homeTeam 
-//  * @param awayTeam 
-//  * @param date 
-//  * @param status 
-//  * @param homeScore 
-//  * @param awayScore 
+//  * @param homeTeam
+//  * @param awayTeam
+//  * @param date
+//  * @param status
+//  * @param homeScore
+//  * @param awayScore
 //  * @returns Match
 //  */
 // export function new Match(

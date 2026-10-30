@@ -1,7 +1,7 @@
 import type { Match } from "./match";
 import type { Result } from "./result";
+import type { SeasonDataSource } from "./seasonDataSource";
 import type { Team } from "./team";
-
 
 export type Standing = {
 	team: Team;
@@ -15,138 +15,142 @@ export type Standing = {
 	points: number;
 };
 
-export class Season {
+export class Season implements SeasonDataSource {
 	private seasonName: string;
-    private teams: Map <string,Team>;
-	private matches: Set <Match>;
-    public constructor (seasonName: string, teams: Map <string, Team>, matches: Set <Match>) {
-        if (teams.size < 2) {
-            throw new Error("A season must have at least two teams");
-        }
-        // const uniqueTeams = new Set(teams.values().map((t) => t.getId()));
-        // if (uniqueTeams.size !== teams.size) {
-        //     throw new Error("Each team in a season must be unique");
-        // }
-        const teamMap = new Map<string, Team>();
+	private teams: Map<string, Team>;
+	private matches: Set<Match>;
+	public constructor(seasonName: string, teams: Map<string, Team>, matches: Set<Match>) {
+		if (teams.size < 2) {
+			throw new Error("A season must have at least two teams");
+		}
+		// const uniqueTeams = new Set(teams.values().map((t) => t.getId()));
+		// if (uniqueTeams.size !== teams.size) {
+		//     throw new Error("Each team in a season must be unique");
+		// }
+		const teamMap = new Map<string, Team>();
 
-        for (const team of teams.values()) {
+		for (const team of teams.values()) {
+			if (teamMap.has(team.getId())) {
+				throw new Error("Each team in a season must be unique");
+			}
+			teamMap.set(team.getId(), team);
+		}
+		if (seasonName.length === 0) {
+			throw new Error("Season name cannot be empty");
+		}
 
-        if (teamMap.has(team.getId())) {
-            throw new Error("Each team in a season must be unique");
-        }
-         teamMap.set(team.getId(), team);
-        }
-        if (seasonName.length === 0) {
-            throw new Error("Season name cannot be empty");
-        }
-
-        this.seasonName = seasonName;
-        this.teams = teamMap;
-        this.matches = new Set(matches);
-    };
-    public getSeasonName(): string{
-        return this.seasonName;
-    }
-
- public getUpcomingFixtures(team: Team): Result<Match[], string> {
-	const teamExists = this.teams.has(team.getId());
-
-	if (!teamExists) {
-		return {
-			ok: false,
-			error: "Team is not found",
-		};
+		this.seasonName = seasonName;
+		this.teams = teamMap;
+		this.matches = new Set(matches);
 	}
-    const matchArray = Array.from(this.matches);
-	const upcomingFixtures = matchArray.filter(
-		(m) => m.getStatus() === "scheduled" && (m.getHomeTeam().getId() === team.getId() || m.getAwayTeam().getId() === team.getId()),
-	);
+	public getSeasonName(): string {
+		return this.seasonName;
+	}
+	public getTeams(): Team[] {
+		return Array.from(this.teams.values());
+	}
+	public getMatches(): Match[] {
+		return Array.from(this.matches);
+	}
 
-	if (upcomingFixtures.length === 0) {
+	public getUpcomingFixtures(team: Team): Result<Match[], string> {
+		const teamExists = this.teams.has(team.getId());
+
+		if (!teamExists) {
+			return {
+				ok: false,
+				error: "Team is not found",
+			};
+		}
+		const matchArray = Array.from(this.matches);
+		const upcomingFixtures = matchArray.filter(
+			(m) =>
+				m.getStatus() === "scheduled" &&
+				(m.getHomeTeam().getId() === team.getId() || m.getAwayTeam().getId() === team.getId()),
+		);
+
+		if (upcomingFixtures.length === 0) {
+			return {
+				ok: true,
+				value: [],
+			};
+		}
+
+		// sort upcomingFixtures by earliest date first
+		const sortedUpcomingFixtures = upcomingFixtures.sort((a, b) => a.getDate().getTime() - b.getDate().getTime());
+
 		return {
 			ok: true,
-			value: [],
+			value: sortedUpcomingFixtures,
 		};
 	}
 
-	
-	// sort upcomingFixtures by earliest date first
-	const sortedUpcomingFixtures = upcomingFixtures.sort((a, b) => a.getDate().getTime() - b.getDate().getTime());
-
-	return {
-		ok: true,
-		value: sortedUpcomingFixtures,
-	};
-}
-
-public getRecentForm(team: Team, count: number): Match[] {
-    if (!this.teams.has(team.getId())) {
-	throw new Error("Team is not in this season");
-}
-    const matchArray = Array.from(this.matches);
-	const completedMatches = matchArray.filter((match) => match.getStatus() === "completed");
-
-	const teamMatches = completedMatches.filter(
-		(match) => match.getHomeTeam().getId() === team.getId() || match.getAwayTeam().getId() === team.getId(),
-	);
-
-	// Sort matches by date latest to oldest (newest first)
-	const sortedTeamMatches = teamMatches.sort((a, b) => b.getDate().getTime() - a.getDate().getTime());
-
-	// Return the specified number of most recent matches
-	return sortedTeamMatches.slice(0, count);
-
-}
-
-
-public getStanding(team: Team): Standing {
-	let played = 0;
-	let wins = 0;
-	let draws = 0;
-	let losses = 0;
-	let goalsFor = 0;
-	let goalsAgainst = 0;
-	let goalDifference = 0;
-	let points = 0;
-	for (const match of this.matches) {
-        const homeScore = match.getHomeScore();
-        const awayScore = match.getAwayScore();
-
-		if (match.getStatus() !== "completed" || homeScore === undefined || awayScore === undefined) {
-			continue;
+	public getRecentForm(team: Team, count: number): Match[] {
+		if (!this.teams.has(team.getId())) {
+			throw new Error("Team is not in this season");
 		}
-		if (match.getHomeTeam().getId() === team.getId()) {
-			played++;
-			goalsFor += homeScore;
-			goalsAgainst += awayScore;
-			if (homeScore > awayScore) {
-				wins++;
-				points += 3;
-			} else if (homeScore === awayScore) {
-				draws++;
-				points += 1;
-			} else {
-				losses++;
-			}
-		} else if (match.getAwayTeam().getId() === team.getId()) {
-			played++;
-			goalsFor += awayScore;
-			goalsAgainst += homeScore;
-			if (awayScore > homeScore) {
-				wins++;
-				points += 3;
-			} else if (awayScore === homeScore) {
-				draws++;
-				points += 1;
-			} else {
-				losses++;
-			}
-		}
+		const matchArray = Array.from(this.matches);
+		const completedMatches = matchArray.filter((match) => match.getStatus() === "completed");
+
+		const teamMatches = completedMatches.filter(
+			(match) => match.getHomeTeam().getId() === team.getId() || match.getAwayTeam().getId() === team.getId(),
+		);
+
+		// Sort matches by date latest to oldest (newest first)
+		const sortedTeamMatches = teamMatches.sort((a, b) => b.getDate().getTime() - a.getDate().getTime());
+
+		// Return the specified number of most recent matches
+		return sortedTeamMatches.slice(0, count);
 	}
-	goalDifference = goalsFor - goalsAgainst;
-	return { team, played, wins, draws, losses, goalsFor, goalsAgainst, goalDifference, points };
+
+	public getStanding(team: Team): Standing {
+		let played = 0;
+		let wins = 0;
+		let draws = 0;
+		let losses = 0;
+		let goalsFor = 0;
+		let goalsAgainst = 0;
+		let goalDifference = 0;
+		let points = 0;
+		for (const match of this.matches) {
+			const homeScore = match.getHomeScore();
+			const awayScore = match.getAwayScore();
+
+			if (match.getStatus() !== "completed" || homeScore === undefined || awayScore === undefined) {
+				continue;
+			}
+			if (match.getHomeTeam().getId() === team.getId()) {
+				played++;
+				goalsFor += homeScore;
+				goalsAgainst += awayScore;
+				if (homeScore > awayScore) {
+					wins++;
+					points += 3;
+				} else if (homeScore === awayScore) {
+					draws++;
+					points += 1;
+				} else {
+					losses++;
+				}
+			} else if (match.getAwayTeam().getId() === team.getId()) {
+				played++;
+				goalsFor += awayScore;
+				goalsAgainst += homeScore;
+				if (awayScore > homeScore) {
+					wins++;
+					points += 3;
+				} else if (awayScore === homeScore) {
+					draws++;
+					points += 1;
+				} else {
+					losses++;
+				}
+			}
+		}
+		goalDifference = goalsFor - goalsAgainst;
+		return { team, played, wins, draws, losses, goalsFor, goalsAgainst, goalDifference, points };
+	}
 }
-};
 
 /**
  * Creates a new season with the specified name, teams, and matches.

@@ -5,32 +5,21 @@ export class League {
 	private seasons: Map<string, Season>;
 
 	public constructor(seasons: Map<string, Season>) {
-      
-      const seasonMap = new Map<string, Season>();
-      for (const season of seasons.values()) {
-        const name = season.getSeasonName()
-        if (seasonMap.has(name)) {
-            throw new Error(`Duplicate season found: ${name}`);
-        }
-        seasonMap.set(name, season);
-      }
-    this.seasons = seasonMap;
+		const seasonMap = new Map<string, Season>();
+		for (const season of seasons.values()) {
+			const name = season.getSeasonName();
+			if (seasonMap.has(name)) {
+				throw new Error(`Duplicate season found: ${name}`);
+			}
+			seasonMap.set(name, season);
+		}
+		this.seasons = seasonMap;
+	}
+	public getSeasons(): Season[] {
+		return Array.from(this.seasons.values());
+	}
+}
 
-    }
-    public getSeason():Season[] {
-        return Array.from(this.seasons.values());
-    }
-};
-/**
- * Create a league with the specified seasons.
- * Invariant
- * - The seasons array must contain at least one unique season.
- * Precondtion
- * -none
- * Postcondition
- * - The returned league has the specified seasons.
-
- */
 // export function new League(seasons: Season[]): Result<League, string> {
 // 	if (seasons.length === 0) {
 // 		return { ok: false, error: "A league must have at least one season" };

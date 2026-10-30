@@ -1,5 +1,5 @@
 import { fail, type HttpRequest, type HttpResponse, type Route, respond } from "./framework/router";
-import { matchData, saveLeague, seasonData, teamData} from "./persistence";
+import { matchData, saveLeague, seasonData, teamData } from "./persistence";
 import type { AppService } from "./service";
 import { parseMatch, parseSeason, parseTeam } from "./validate";
 
@@ -14,7 +14,8 @@ export const routes: Route<AppService>[] = [
 	{ method: "POST", pattern: "/seasons", handler: postSeason },
 	{ method: "POST", pattern: "/seasons/:seasonName/teams", handler: Postteam },
 	{ method: "POST", pattern: "/seasons/:seasonName/matches", handler: postMatch },
-    { method: "GET", pattern: "/seasons/:seasonName/teams/:teamId/standing", handler: getStanding }
+	{ method: "GET", pattern: "/seasons/:seasonName/teams/:teamId/standing", handler: getStanding },
+	{ method: "GET", pattern: "/seasons/:seasonName/teams/:teamId/fixtures", handler: getFixtures },
 ];
 
 /**
@@ -103,12 +104,27 @@ export function getStanding(request: HttpRequest, service: AppService): HttpResp
 	if (season === undefined) {
 		return fail(404, "Season not found");
 	}
-    const team = season.getTeams().find((t) => t.getId() === request.params.teamId);
-    if (!team) {
-        return fail(404, "Team not found");
-    }
-    const standings = season.getStanding(team);
+	const team = season.getTeams().find((t) => t.getId() === request.params.teamId);
+	if (!team) {
+		return fail(404, "Team not found");
+	}
+	const standings = season.getStanding(team);
 
 	//const standings = team.getStandings();
-	return respond(200, {...standings,team:teamData(team)});
-};
+	return respond(200, { ...standings, team: teamData(team) });
+}
+export function getFixtures(request: HttpRequest, service: AppService): HttpResponse {
+	const season = service.league.getSeason(request.params.seasonName);
+	if (season === undefined) {
+		return fail(404, "Season not found");
+	}
+	const team = season.getTeams().find((t) => t.getId() === request.params.teamId);
+	if (!team) {
+		return fail(404, "Team not found");
+	}
+	const fixtures = season.getUpcomingFixtures(team);
+	if (!fixtures.ok) {
+		return fail(404, "No upcoming fixtures found");
+	}
+	return respond(200, fixtures.value.map(matchData));
+}

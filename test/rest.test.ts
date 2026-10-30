@@ -187,30 +187,50 @@ test("testing matche with the same teams", async () => {
 });
 test("verifies get handler for  ars-liv standing", async () => {
 	// Creating the season.
-    const created = await dispatch(routes, service, "POST", "/seasons", seasonBody);
-    expect(created.status).toBe(201);
-    const matchBody = {
-        homeTeamId: "ARS",
-        awayTeamId: "LIV",
-        date: "2026-10-30T18:00:00.000Z",
-        status: "completed",
-        homeScore: 2,
-        awayScore: 1,
-    };
+	const created = await dispatch(routes, service, "POST", "/seasons", seasonBody);
+	expect(created.status).toBe(201);
+	const matchBody = {
+		homeTeamId: "ARS",
+		awayTeamId: "LIV",
+		date: "2026-10-30T18:00:00.000Z",
+		status: "completed",
+		homeScore: 2,
+		awayScore: 1,
+	};
 	//  Adding a match.
-    const recorded = await dispatch(routes, service, "POST", "/seasons/2026-2027/matches", matchBody);
+	const recorded = await dispatch(routes, service, "POST", "/seasons/2026-2027/matches", matchBody);
 	expect(recorded.status).toBe(201);
 
-	const response = await dispatch(routes, service, "GET", "/seasons/2026-2027/teams/ARS/standing",undefined);
+	const response = await dispatch(routes, service, "GET", "/seasons/2026-2027/teams/ARS/standing", undefined);
 	expect(response.status).toBe(200);
-    expect(response.body).toEqual({
-        team:{id:"ARS", name:"Arsenal", city:"London"},
-        played: 1,
-        wins:1,
-        draws:0,
-        losses:0,
-        goalsFor:2,
-        goalsAgainst:1,
-        goalDifference:1,
-        points:3});
+	expect(response.body).toEqual({
+		team: { id: "ARS", name: "Arsenal", city: "London" },
+		played: 1,
+		wins: 1,
+		draws: 0,
+		losses: 0,
+		goalsFor: 2,
+		goalsAgainst: 1,
+		goalDifference: 1,
+		points: 3,
+	});
+});
+
+test("verifies get handler for  fixture for Arsenal", async () => {
+	// Creating the season.
+	const created = await dispatch(routes, service, "POST", "/seasons", seasonBody);
+	expect(created.status).toBe(201);
+	const matchBody = {
+		homeTeamId: "ARS",
+		awayTeamId: "LIV",
+		date: "2026-10-30T18:00:00.000Z",
+		status: "scheduled",
+	};
+	//  Adding a match.
+	const recorded = await dispatch(routes, service, "POST", "/seasons/2026-2027/matches", matchBody);
+	expect(recorded.status).toBe(201);
+
+	const response = await dispatch(routes, service, "GET", "/seasons/2026-2027/teams/ARS/fixtures", undefined);
+	expect(response.status).toBe(200);
+	expect(response.body).toEqual([matchBody]);
 });

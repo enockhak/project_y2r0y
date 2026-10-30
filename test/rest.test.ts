@@ -76,4 +76,50 @@ test("initialize the season by dispatching a POST request", async () => {
 	const added = await dispatch(routes, service, "POST", "/seasons/2026-2027/teams", chelseaBody);
 	expect(added.status).toBe(201);
 	expect(added.body).toEqual(chelseaBody);
+
+	const restarted = await startService(savePath);
+	const restoredSeason = restarted.league.getSeason("2026-2027");
+
+	expect(restoredSeason).toBeDefined();
+
+	if (restoredSeason === undefined) {
+		throw new Error("Expected the saved season to be restored");
+	}
+
+	const ids = restoredSeason.getTeams().map((team) => team.getId());
+	expect(ids).toEqual(["ARS", "LIV", "CHE"]);
+});
+
+
+test("duplicating a dispatch another team", async () => {
+	// Creating the season.
+	const created = await dispatch(routes, service, "POST", "/seasons", seasonBody);
+	expect(created.status).toBe(201);
+
+	const arsenalBody = { id: "ARS", name: "Arsenal", city: "London" };
+
+	//  Adding Arsenal.
+	const added = await dispatch(routes, service, "POST", "/seasons/2026-2027/teams", arsenalBody);
+	expect(added.status).toBe(409);
+    expect(added.body).toEqual({
+	error: "A team with that ID already exists in this season",
+});
+	//expect(added.body).toEqual(arsenalBody);
+
+	const restarted = await startService(savePath);
+	const restoredSeason = restarted.league.getSeason("2026-2027");
+
+	expect(restoredSeason).toBeDefined();
+
+	if (restoredSeason === undefined) {
+		throw new Error("Expected the saved season to be restored");
+	}
+
+	const ids = restoredSeason.getTeams().map((team) => team.getId());
+	expect(ids).toEqual(["ARS", "LIV"]);
+
+    const arsenal = restoredSeason.getTeams()
+	.find(team => team.getId() === "ARS");
+
+expect(arsenal?.getName()).toBe("Arsenal");
 });

@@ -19,17 +19,13 @@ export type Standing = {
 	points: number;
 };
 export type Form = {
-    awayScore: number | undefined,
-    awayTeamId: string,
-    date: Date,
-    homeScore: number | undefined,
-    homeTeamId: string,
-    status: string
-
-
-
-
-}
+	awayScore: number;
+	awayTeamId: string;
+	date: string;
+	homeScore: number;
+	homeTeamId: string;
+	status: string;
+};
 
 export class Season implements SeasonDataSource {
 	private seasonName: string;
@@ -117,63 +113,57 @@ export class Season implements SeasonDataSource {
 			value: sortedUpcomingFixtures,
 		};
 	}
-    public getForm (team: Team): Form[] {
-        if (!this.teams.has(team.getId())) {
-            throw new Error ("Team is not in this season")
-        }
-        const matchArray = Array.from(this.matches);
-		const completedMatches = matchArray.filter((match) => match.getStatus() === "completed");
-
-		const teamMatches = completedMatches.filter(
-			(match) => match.getHomeTeam().getId() === team.getId() || match.getAwayTeam().getId() === team.getId(),
-
-		);
-        return this.parseForm(teamMatches);
-
-
-
-    }
-    public parseForm (matches: Match[]): Form[] {
-        for (const match of matches) {
-            if (match.getStatus() !== "completed") {
-                throw new Error("All matches must be completed");
-            } 
-            if (match.getAwayScore() === undefined) {
-                throw new Error("All matches must have a valid away score");
-            }
-            if (match.getHomeScore() === undefined) {
-                throw new Error("All matches must have a valid home score");
-            }
-        }
-        const matchResult:Form[] = matches.map((match) => {
-            
-            const form:Form = {
-            awayScore: match.getAwayScore(),
-            awayTeamId: match.getAwayTeam().getId(),
-            date: (match.getDate()),
-            homeScore: match.getHomeScore(),
-            homeTeamId: match.getHomeTeam().getId(),
-            status: match.getStatus()
-        }
-        return form
-    });
-        return matchResult;
-    } 
-
-	public getRecentForm(team: Team, count: number): Match[]{
+	public getForm(team: Team): Form[] {
 		if (!this.teams.has(team.getId())) {
 			throw new Error("Team is not in this season");
 		}
-        
-        const matchArray = Array.from(this.matches);
+		const matchArray = Array.from(this.matches);
 		const completedMatches = matchArray.filter((match) => match.getStatus() === "completed");
 
 		const teamMatches = completedMatches.filter(
 			(match) => match.getHomeTeam().getId() === team.getId() || match.getAwayTeam().getId() === team.getId(),
+		);
+		const allForms = teamMatches.toSorted((a, b) => b.getDate().getTime() - a.getDate().getTime());
+		return this.parseForm(allForms);
+	}
+	public parseForm(matches: Match[]): Form[] {
+		const matchResult: Form[] = matches.map((match): Form => {
+			const homeScore = match.getHomeScore();
+			const awayScore = match.getAwayScore();
 
+			if (match.getStatus() !== "completed") {
+				throw new Error("All matches must be completed");
+			}
+			if (homeScore === undefined || awayScore === undefined) {
+				throw new Error("All matches must have a valid home score");
+			}
+			return {
+				homeScore,
+				awayScore,
+				homeTeamId: match.getHomeTeam().getId(),
+				awayTeamId: match.getAwayTeam().getId(),
+				date: match.getDate().toISOString(),
+				status: "completed",
+			};
+		});
+		return matchResult;
+	}
+
+	public getRecentForm(team: Team, count: number): Match[] {
+		if (!this.teams.has(team.getId())) {
+			throw new Error("Team is not in this season");
+		}
+
+		const matchArray = Array.from(this.matches);
+		const completedMatches = matchArray.filter((match) => match.getStatus() === "completed");
+
+		const teamMatches = completedMatches.filter(
+			(match) => match.getHomeTeam().getId() === team.getId() || match.getAwayTeam().getId() === team.getId(),
 		);
 		// Sort matches by date latest to oldest (newest first)
-		const sortedTeamMatches = teamMatches.sort((a, b) => new Date(b.getDate()).getTime() - new Date(a.getDate()).getTime());
+		const sortedTeamMatches = teamMatches.sort(
+			(a, b) => new Date(b.getDate()).getTime() - new Date(a.getDate()).getTime(),
+		);
 
 		// Return the specified number of most recent matches
 		return sortedTeamMatches.slice(0, count);

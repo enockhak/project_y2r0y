@@ -239,21 +239,21 @@ test("verifies get handler for form for Arsenal", async () => {
 	const created = await dispatch(routes, service, "POST", "/seasons", seasonBody);
 	expect(created.status).toBe(201);
 
-    const matchesBody = {
-        	awayScore: 1,
-            awayTeamId: "LIV",
-            date: "2026-10-30T18:00:00.000Z",
-            homeScore: 2,
-            homeTeamId: "ARS",
-            status: "completed"
+	const matchesBody = {
+		awayScore: 1,
+		awayTeamId: "LIV",
+		date: "2026-10-30T18:00:00.000Z",
+		homeScore: 2,
+		homeTeamId: "ARS",
+		status: "completed",
 	};
 	const formBody = {
-        	awayScore: 1,
-            awayTeamId: "LIV",
-            date: new Date("2026-10-30T18:00:00.000Z"),
-            homeScore: 2,
-            homeTeamId: "ARS",
-            status: "completed"
+		awayScore: 1,
+		awayTeamId: "LIV",
+		date: "2026-10-30T18:00:00.000Z",
+		homeScore: 2,
+		homeTeamId: "ARS",
+		status: "completed",
 	};
 	//  Adding a match.
 	const recorded = await dispatch(routes, service, "POST", "/seasons/2026-2027/matches", matchesBody);
@@ -262,4 +262,84 @@ test("verifies get handler for form for Arsenal", async () => {
 	const response = await dispatch(routes, service, "GET", "/seasons/2026-2027/teams/ARS/form", undefined);
 	expect(response.status).toBe(200);
 	expect(response.body).toEqual([formBody]);
+});
+
+test("returns all completed matches newest first", async () => {
+	const created = await dispatch(routes, service, "POST", "/seasons", seasonBody);
+	expect(created.status).toBe(201);
+
+	const olderMatch = {
+		homeTeamId: "ARS",
+		awayTeamId: "LIV",
+		date: "2026-09-01T18:00:00.000Z",
+		status: "completed",
+		homeScore: 2,
+		awayScore: 1,
+	};
+
+	const newerMatch = {
+		homeTeamId: "ARS",
+		awayTeamId: "LIV",
+		date: "2026-10-01T18:00:00.000Z",
+		status: "completed",
+		homeScore: 1,
+		awayScore: 1,
+	};
+
+	const first = await dispatch(routes, service, "POST", "/seasons/2026-2027/matches", olderMatch);
+	expect(first.status).toBe(201);
+
+	const second = await dispatch(routes, service, "POST", "/seasons/2026-2027/matches", newerMatch);
+	expect(second.status).toBe(201);
+
+	const response = await dispatch(routes, service, "GET", "/seasons/2026-2027/teams/ARS/form", undefined);
+
+	expect(response.status).toBe(200);
+	expect(response.body).toEqual([newerMatch, olderMatch]);
+});
+
+test("returns only the newest match when count is one", async () => {
+	const created = await dispatch(routes, service, "POST", "/seasons", seasonBody);
+	expect(created.status).toBe(201);
+
+	const olderMatch = {
+		homeTeamId: "ARS",
+		awayTeamId: "LIV",
+		date: "2026-09-01T18:00:00.000Z",
+		status: "completed",
+		homeScore: 2,
+		awayScore: 1,
+	};
+
+	const newerMatch = {
+		homeTeamId: "ARS",
+		awayTeamId: "LIV",
+		date: "2026-10-01T18:00:00.000Z",
+		status: "completed",
+		homeScore: 1,
+		awayScore: 1,
+	};
+
+	const first = await dispatch(routes, service, "POST", "/seasons/2026-2027/matches", olderMatch);
+	expect(first.status).toBe(201);
+
+	const second = await dispatch(routes, service, "POST", "/seasons/2026-2027/matches", newerMatch);
+	expect(second.status).toBe(201);
+
+	const response = await dispatch(routes, service, "GET", "/seasons/2026-2027/teams/ARS/form?count=1", undefined);
+
+	expect(response.status).toBe(200);
+	expect(response.body).toEqual([newerMatch]);
+});
+
+test("rejects a count that is not a number", async () => {
+	const created = await dispatch(routes, service, "POST", "/seasons", seasonBody);
+	expect(created.status).toBe(201);
+
+	const response = await dispatch(routes, service, "GET", "/seasons/2026-2027/teams/ARS/form?count=abc", undefined);
+
+	expect(response.status).toBe(400);
+	expect(response.body).toEqual({
+		error: "count must be a positive integer",
+	});
 });

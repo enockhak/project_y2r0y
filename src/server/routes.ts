@@ -1,3 +1,4 @@
+import { count } from "console";
 import { fail, type HttpRequest, type HttpResponse, type Route, respond } from "./framework/router";
 import { matchData, saveLeague, seasonData, teamData } from "./persistence";
 import type { AppService } from "./service";
@@ -16,7 +17,7 @@ export const routes: Route<AppService>[] = [
 	{ method: "POST", pattern: "/seasons/:seasonName/matches", handler: postMatch },
 	{ method: "GET", pattern: "/seasons/:seasonName/teams/:teamId/standing", handler: getStanding },
 	{ method: "GET", pattern: "/seasons/:seasonName/teams/:teamId/fixtures", handler: getFixtures },
-    { method: "GET", pattern: "/seasons/:seasonName/teams/:teamId/form", handler: getForm }
+	{ method: "GET", pattern: "/seasons/:seasonName/teams/:teamId/form", handler: getForm },
 ];
 
 /**
@@ -128,8 +129,8 @@ export function getFixtures(request: HttpRequest, service: AppService): HttpResp
 		return fail(404, "No upcoming fixtures found");
 	}
 	return respond(200, fixtures.value.map(matchData));
-};
- export function getForm (request: HttpRequest, service: AppService): HttpResponse {
+}
+export function getForm(request: HttpRequest, service: AppService): HttpResponse {
 	const season = service.league.getSeason(request.params.seasonName);
 	if (season === undefined) {
 		return fail(404, "Season not found");
@@ -138,9 +139,15 @@ export function getFixtures(request: HttpRequest, service: AppService): HttpResp
 	if (!team) {
 		return fail(404, "Team not found");
 	}
-	const recentForm = season.getForm(team);
-	if (!recentForm) {
-		return fail(404, "No recent form found");
+	const countText = request.query.count;
+
+	if (countText === undefined) {
+		return respond(200, season.getForm(team));
 	}
-	return respond(200, recentForm);
-};
+	const ncount = Number(countText);
+	if (!Number.isInteger(ncount) || ncount < 1) {
+		return fail(400, "count must be a positive integer");
+	}
+	const matches = season.getRecentForm(team, ncount);
+	return respond(200, matches.map(matchData));
+}

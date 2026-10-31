@@ -114,3 +114,28 @@ As a football fan, I want my previously saved teams and season matches to be res
 #### Error Criteria
 
 - If the save file cannot be read, contains invalid JSON, or contains data that violates the model’s rules, the application reports an error and refuses to load that data.
+
+### Story 7: Viewing the League Table
+
+#### Statement
+As a football fan, I want to view the league table so that I can see where each team stands during the season.
+
+#### Success Criteria
+- When I open the table for an existing season, I can see each team's position, name, matches played, wins, draws, losses, goals for, goals against, goal difference and points.
+- Teams are ranked by points, then goal difference, then goals scored, with the highest values first. Teams still tied are listed alphabetically.
+
+#### Error Criteria
+- If the requested season does not exist, I receive a message explaining that the season was not found.
+
+### Story 8: Viewing the League Dashboard
+
+#### Statement
+As a football fan, I want a dashboard with an overview of the league so that I can quickly catch up on what is happening in the season.
+
+#### Success Criteria
+- When I open the dashboard for an existing season, I can see the season name, leading teams, recent results and upcoming fixtures together.
+- Recent results appear newest first, and upcoming fixtures appear earliest first.
+- If no results or upcoming fixtures are available, the dashboard clearly says so.
+
+#### Error Criteria
+- If the requested season does not exist, I receive a message explaining that the season was not found.

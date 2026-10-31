@@ -234,3 +234,32 @@ test("verifies get handler for  fixture for Arsenal", async () => {
 	expect(response.status).toBe(200);
 	expect(response.body).toEqual([matchBody]);
 });
+test("verifies get handler for form for Arsenal", async () => {
+	// Creating the season.
+	const created = await dispatch(routes, service, "POST", "/seasons", seasonBody);
+	expect(created.status).toBe(201);
+
+    const matchesBody = {
+        	awayScore: 1,
+            awayTeamId: "LIV",
+            date: "2026-10-30T18:00:00.000Z",
+            homeScore: 2,
+            homeTeamId: "ARS",
+            status: "completed"
+	};
+	const formBody = {
+        	awayScore: 1,
+            awayTeamId: "LIV",
+            date: new Date("2026-10-30T18:00:00.000Z"),
+            homeScore: 2,
+            homeTeamId: "ARS",
+            status: "completed"
+	};
+	//  Adding a match.
+	const recorded = await dispatch(routes, service, "POST", "/seasons/2026-2027/matches", matchesBody);
+	expect(recorded.status).toBe(201);
+
+	const response = await dispatch(routes, service, "GET", "/seasons/2026-2027/teams/ARS/form", undefined);
+	expect(response.status).toBe(200);
+	expect(response.body).toEqual([formBody]);
+});

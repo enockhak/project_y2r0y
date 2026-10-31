@@ -16,6 +16,7 @@ export const routes: Route<AppService>[] = [
 	{ method: "POST", pattern: "/seasons/:seasonName/matches", handler: postMatch },
 	{ method: "GET", pattern: "/seasons/:seasonName/teams/:teamId/standing", handler: getStanding },
 	{ method: "GET", pattern: "/seasons/:seasonName/teams/:teamId/fixtures", handler: getFixtures },
+    { method: "GET", pattern: "/seasons/:seasonName/teams/:teamId/form", handler: getForm }
 ];
 
 /**
@@ -127,4 +128,19 @@ export function getFixtures(request: HttpRequest, service: AppService): HttpResp
 		return fail(404, "No upcoming fixtures found");
 	}
 	return respond(200, fixtures.value.map(matchData));
-}
+};
+ export function getForm (request: HttpRequest, service: AppService): HttpResponse {
+	const season = service.league.getSeason(request.params.seasonName);
+	if (season === undefined) {
+		return fail(404, "Season not found");
+	}
+	const team = season.getTeams().find((t) => t.getId() === request.params.teamId);
+	if (!team) {
+		return fail(404, "Team not found");
+	}
+	const recentForm = season.getForm(team);
+	if (!recentForm) {
+		return fail(404, "No recent form found");
+	}
+	return respond(200, recentForm);
+};

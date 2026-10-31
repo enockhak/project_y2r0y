@@ -2,7 +2,7 @@
 
 The EPL Table Prediction App will help football fans follow an English Premier League season by organising team information, match results, and upcoming fixtures. Users will be able to store teams and season matches, view a team's season statistics and upcoming fixtures, and review its most recent completed matches. This will help fans understand how their teams are performing throughout the season.
 
-I enjoy following England football and watching matches with friends. My previous projects included simple websites about football players, and this project will allow me to explore football data in greater depth. Although the project's name reflects my interest in England champion prediction, the current scope focuses on the four user stories below. Prediction models and season simulations are possible future extensions. Phase 1 focuses on implementing and testing the model without a user interface.
+I enjoy following England football and watching matches with friends. My previous projects included simple websites about football players, and this project will allow me to explore football data in greater depth. Although the project's name reflects my interest in England champion prediction, the current scope focuses on the four user stories below. Prediction models and season simulations are possible future extensions. Phase 1 focused design the model, and now phase 2 focuses on creating API endpoints for the user to be able to route Premier league season information. 
 
 ## User Interview
 

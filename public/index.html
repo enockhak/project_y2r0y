@@ -1,12 +1,681 @@
 <!doctype html>
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<title>CPSC 210 Project</title>
-	</head>
-	<body>
-		<h1>CPSC 210 Project</h1>
-		<p>The server is running. Try <a href="health">/health</a>.</p>
-		<p>In Phase 3, replace this page with your own and add <code>src/browser.ts</code>. <code>pnpm start</code> bundles it into <code>app.js</code>.</p>
-	</body>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      name="description"
+      content="Challenge a friend to a football tactics game. Pick your teams, make your decisions and follow the league standings."
+    >
+
+    <title>EPL Tourneying</title>
+    <link rel="stylesheet" href="style.css">
+    <script type="module" src="app.js"></script>
+  </head>
+
+  <body>
+    <noscript>
+        Please enable javaScript to choose teams and play
+    </noscript>
+
+    <div id="app">
+      <!-- Header -->
+      <header class="app-header">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">T</span>
+
+          <div>
+            <p class="brand-name">
+              EPL <strong>Tourneying</strong>
+            </p>
+          </div>
+        </div>
+
+        <p class="app-description">
+          Let see which English Premier League  with better soccer tactical trend
+        </p>
+      </header>
+
+      <div class="app-layout">
+        <!-- Navigation -->
+        <aside class="sidebar">
+          <div class="Tournament-summary">
+            <p class="eyebrow">Tourneyify With Me</p>
+            <p id="sidebar-season-name">No season selected</p>
+          </div>
+
+          <nav class="main-navigation" aria-label="Main navigation">
+            <button
+              type="button"
+              class="nav-button"
+              data-page="dashboard"
+              aria-current="page"
+            >
+              Dashboard
+            </button>
+
+            <button
+              type="button"
+              class="nav-button"
+              data-page="teams"
+            >
+              Teams
+            </button>
+
+            <button
+              type="button"
+              class="nav-button"
+              data-page="matches"
+            >
+              Fixtures &amp; results
+            </button>
+
+            <button
+              type="button"
+              class="nav-button"
+              data-page="table"
+            >
+              League table
+            </button>
+
+            <button
+              type="button"
+              class="nav-button"
+              data-page="team-details"
+            >
+              Team details
+            </button>
+
+            <button
+              type="button"
+              class="nav-button"
+              data-page="seasons"
+            >
+              Manage seasons
+            </button>
+          </nav>
+
+          <p class="sidebar-note">
+            Take your turn on screen to predict  the rest English Premier League Season. 
+        </aside>
+
+        <!-- Main content -->
+        <main id="main-content">
+          <div class="page-header">
+            <div>
+              <p class="eyebrow">Your Club Position. Your Club Rating.</p>
+              <h1 id="page-title">Season overview</h1>
+            </div>
+
+            <div class="field">
+              <label for="active-season">Current season</label>
+
+              <select id="active-season" disabled>
+                <option value="">No seasons loaded</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Shared feedback -->
+          <p
+            id="app-message"
+            class="message"
+            role="status"
+            aria-live="polite"
+          ></p>
+
+          <p
+            id="app-error"
+            class="error-message"
+            role="alert"
+            hidden
+          ></p>
+
+          <!-- Dashboard -->
+          <section
+            id="dashboard-page"
+            class="page"
+            data-screen="dashboard"
+            aria-labelledby="dashboard-heading"
+          >
+            <section class="panel quick-match">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Two players. One screen.</p>
+
+                  <h2 id="dashboard-heading">
+                    Pick your teams and Coach your player.
+                  </h2>
+                </div>
+              </div>
+
+              <form id="start-match-form">
+                <div class="team-selection">
+                  <div class="field">
+                    <label for="home-team">
+                      Coach 1 — choose your team
+                    </label>
+
+                    <!-- Filled with teams from the API. -->
+                    <select
+                      id="home-team"
+                      name="homeTeamId"
+                      required
+                      disabled
+                    >
+                      <option value="">Select a season first</option>
+                    </select>
+                  </div>
+
+                  <span class="versus" aria-hidden="true">VS</span>
+
+                  <div class="field">
+                    <label for="away-team">
+                      Coach 2 — choose your team
+                    </label>
+
+                    <select
+                      id="away-team"
+                      name="awayTeamId"
+                      required
+                      disabled
+                    >
+                      <option value="">Select a season first</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="panel-actions">
+                  <p>
+                    Three tactical rounds each.
+                    The higher total rating wins.
+                  </p>
+
+                  <button
+                    id="start-match-button"
+                    class="button-primary"
+                    type="submit"
+                    disabled
+                  >
+                    Start match
+                  </button>
+                </div>
+              </form>
+            </section>
+
+            <div class="dashboard-grid">
+              <section class="panel">
+                <h2>Leading teams</h2>
+
+                <div id="dashboard-standings">
+                  <p>Choose a season to see who is leading.</p>
+                </div>
+              </section>
+
+              <section class="panel">
+                <h2>Recent results</h2>
+
+                <div id="dashboard-results">
+                  <p>No results loaded.</p>
+                </div>
+              </section>
+
+              <section class="panel">
+                <h2>Upcoming fixtures</h2>
+
+                <div id="dashboard-fixtures">
+                  <p>No fixtures loaded.</p>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <!-- Teams -->
+          <section
+            id="teams-page"
+            class="page"
+            data-screen="teams"
+            aria-labelledby="teams-heading"
+            hidden
+          >
+            <section class="panel">
+              <h2 id="teams-heading">Teams in this season</h2>
+
+              <div id="teams-list" class="teams-grid">
+                <p>Choose a season to see its teams.</p>
+              </div>
+            </section>
+
+            <details class="panel team-management">
+              <summary>Manage teams</summary>
+
+              <section>
+                <h3>Add an existing team to this season</h3>
+
+                <form id="add-existing-team-form">
+                  <div class="field">
+                    <label for="existing-team">Team</label>
+
+                    <select id="existing-team" required disabled>
+                      <option value="">No teams loaded yet</option>
+                    </select>
+                  </div>
+
+                  <button
+                    id="add-existing-team-button"
+                    type="submit"
+                    disabled
+                  >
+                    Add to season
+                  </button>
+                </form>
+              </section>
+
+              <section>
+                <h3>Create a custom team</h3>
+
+                <form id="create-team-form">
+                  <div class="field">
+                    <label for="new-team-id">Team ID</label>
+
+                    <input
+                      id="new-team-id"
+                      name="id"
+                      type="text"
+                      maxlength="40"
+                      required
+                    >
+                  </div>
+
+                  <div class="field">
+                    <label for="new-team-name">Team name</label>
+
+                    <input
+                      id="new-team-name"
+                      name="name"
+                      type="text"
+                      maxlength="80"
+                      required
+                    >
+                  </div>
+
+                  <div class="field">
+                    <label for="new-team-city">City</label>
+
+                    <input
+                      id="new-team-city"
+                      name="city"
+                      type="text"
+                      maxlength="80"
+                      required
+                    >
+                  </div>
+
+                  <button class="button-primary" type="submit">
+                    Create team
+                  </button>
+                </form>
+              </section>
+            </details>
+          </section>
+
+          <!-- Fixtures and results -->
+          <section
+            id="matches-page"
+            class="page"
+            data-screen="matches"
+            aria-labelledby="matches-heading"
+            hidden
+          >
+            <section class="panel">
+              <div class="panel-header">
+                <h2 id="matches-heading">Fixtures &amp; results</h2>
+
+                <div class="field">
+                  <label for="match-filter">Show</label>
+
+                  <select id="match-filter">
+                    <option value="all">All matches</option>
+                    <option value="scheduled">Upcoming fixtures</option>
+                    <option value="completed">Completed results</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Match entries and their buttons are added here. -->
+              <div id="matches-list">
+                <p>No matches loaded.</p>
+              </div>
+            </section>
+
+            <section class="panel">
+              <h2>Schedule a match</h2>
+
+              <form id="schedule-match-form">
+                <div class="field">
+                  <label for="fixture-home-team">Home team</label>
+
+                  <select id="fixture-home-team" required disabled>
+                    <option value="">Select a season first</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="fixture-away-team">Away team</label>
+
+                  <select id="fixture-away-team" required disabled>
+                    <option value="">Select a season first</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="fixture-date">Match date</label>
+                  <input id="fixture-date" type="date" required>
+                </div>
+
+                <button
+                  id="schedule-match-button"
+                  class="button-primary"
+                  type="submit"
+                  disabled
+                >
+                  Schedule match
+                </button>
+              </form>
+            </section>
+          </section>
+
+          <!-- Play a match -->
+          <section
+            id="play-match-page"
+            class="page"
+            data-screen="play-match"
+            aria-labelledby="play-match-heading"
+            hidden
+          >
+            <section class="panel">
+              <h2 id="play-match-heading">
+                Your turn on the touchline
+              </h2>
+
+              <p id="playing-match-label"></p>
+
+              <!-- Shown before a player's turn begins. -->
+              <div id="player-handoff" hidden>
+                <h3 id="handoff-heading">
+                  Pass the screen to the next player
+                </h3>
+
+                <p id="handoff-description"></p>
+
+                <button
+                  id="ready-button"
+                  class="button-primary"
+                  type="button"
+                >
+                  I’m ready
+                </button>
+              </div>
+
+              <!-- Shown when a scenario is available. -->
+              <div id="round-content" hidden>
+                <div class="round-header">
+                  <p id="current-player"></p>
+                  <p id="round-progress"></p>
+                </div>
+
+                <h3 id="scenario-title"></h3>
+                <p id="scenario-description"></p>
+
+                <form id="choice-form">
+                  <fieldset id="choice-fieldset" disabled>
+                    <legend>What’s your next move?</legend>
+
+                    <!-- Scenario choices are added here. -->
+                    <div id="scenario-choices"></div>
+                  </fieldset>
+
+                  <p>
+                    Once you lock in your choice, you can’t change it.
+                  </p>
+
+                  <button
+                    id="submit-choice-button"
+                    class="button-primary"
+                    type="submit"
+                    disabled
+                  >
+                    Lock in my choice
+                  </button>
+                </form>
+              </div>
+            </section>
+          </section>
+
+          <!-- Match result -->
+          <section
+            id="match-result-page"
+            class="page"
+            data-screen="match-result"
+            aria-labelledby="match-result-heading"
+            hidden
+          >
+            <section class="panel">
+              <p class="eyebrow">Full time</p>
+              <h2 id="match-result-heading">Final result</h2>
+
+              <p id="result-outcome"></p>
+
+              <div class="result-teams">
+                <div>
+                  <h3 id="result-home-name"></h3>
+                  <p id="result-home-rating"></p>
+                </div>
+
+                <div>
+                  <h3 id="result-away-name"></h3>
+                  <p id="result-away-rating"></p>
+                </div>
+              </div>
+
+              <p id="result-league-points"></p>
+
+              <button
+                class="button-primary"
+                type="button"
+                data-page="table"
+              >
+                View league table
+              </button>
+            </section>
+
+            <section class="panel">
+              <h2>Your decisions, explained</h2>
+
+              <!-- Explanations appear after the match finishes. -->
+              <div id="decision-review"></div>
+            </section>
+          </section>
+
+          <!-- League table -->
+          <section
+            id="table-page"
+            class="page"
+            data-screen="table"
+            aria-labelledby="table-heading"
+            hidden
+          >
+            <section class="panel">
+              <h2 id="table-heading">League standings</h2>
+
+              <div class="table-container">
+                <table>
+                  <caption>
+                    League standings for your selected season
+                  </caption>
+
+                  <thead>
+                    <tr>
+                      <th scope="col">Position</th>
+                      <th scope="col">Team</th>
+                      <th scope="col">Played</th>
+                      <th scope="col">Won</th>
+                      <th scope="col">Drawn</th>
+                      <th scope="col">Lost</th>
+                      <th scope="col">Rating for</th>
+                      <th scope="col">Rating against</th>
+                      <th scope="col">Rating difference</th>
+                      <th scope="col">Points</th>
+                    </tr>
+                  </thead>
+
+                  <!-- Standings rows are added here. -->
+                  <tbody id="standings-body"></tbody>
+                </table>
+              </div>
+
+              <p id="standings-empty">No standings loaded.</p>
+
+              <p>
+                Win: 3 league points. Draw: 1 league point.
+                Your rating comes from your tactical choices,
+                not goals scored.
+              </p>
+            </section>
+          </section>
+
+          <!-- Team details -->
+          <section
+            id="team-details-page"
+            class="page"
+            data-screen="team-details"
+            aria-labelledby="team-details-heading"
+            hidden
+          >
+            <section class="panel">
+              <h2 id="team-details-heading">Team details</h2>
+
+              <div class="field">
+                <label for="details-team">Choose a team</label>
+
+                <select id="details-team" disabled>
+                  <option value="">Select a season first</option>
+                </select>
+              </div>
+
+              <dl id="team-statistics" class="team-statistics">
+                <div>
+                  <dt>Played</dt>
+                  <dd id="team-played">—</dd>
+                </div>
+
+                <div>
+                  <dt>League points</dt>
+                  <dd id="team-points">—</dd>
+                </div>
+
+                <div>
+                  <dt>Wins / draws / losses</dt>
+                  <dd id="team-record">—</dd>
+                </div>
+
+                <div>
+                  <dt>Rating for / against</dt>
+                  <dd id="team-ratings">—</dd>
+                </div>
+              </dl>
+            </section>
+
+            <div class="dashboard-grid">
+              <section class="panel">
+                <h2>Recent form</h2>
+
+                <div class="field">
+                  <label for="recent-match-limit">Show</label>
+
+                  <select id="recent-match-limit">
+                    <option value="3">Latest 3 matches</option>
+                    <option value="5">Latest 5 matches</option>
+                  </select>
+                </div>
+
+                <div id="team-form"></div>
+
+                <div id="team-recent-results">
+                  <p>No results loaded.</p>
+                </div>
+              </section>
+
+              <section class="panel">
+                <h2>Upcoming fixtures</h2>
+
+                <div id="team-upcoming-fixtures">
+                  <p>No fixtures loaded.</p>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <!-- Season management -->
+          <section
+            id="seasons-page"
+            class="page"
+            data-screen="seasons"
+            aria-labelledby="seasons-heading"
+            hidden
+          >
+            <section class="panel">
+              <h2 id="seasons-heading">Manage seasons</h2>
+
+              <div id="seasons-list">
+                <p>No seasons loaded.</p>
+              </div>
+            </section>
+
+            <section class="panel">
+              <h2>Create a season</h2>
+
+              <form id="create-season-form">
+                <div class="field">
+                  <label for="new-season-name">Season name</label>
+
+                  <input
+                    id="new-season-name"
+                    type="text"
+                    maxlength="80"
+                    required
+                  >
+                </div>
+
+                <fieldset>
+                  <legend>Select at least two teams</legend>
+
+                  <!-- Available teams become checkboxes here. -->
+                  <div id="season-team-options">
+                    <p>No teams loaded.</p>
+                  </div>
+                </fieldset>
+
+                <button
+                  id="create-season-button"
+                  class="button-primary"
+                  type="submit"
+                  disabled
+                >
+                  Create season
+                </button>
+              </form>
+            </section>
+          </section>
+
+          <footer class="app-footer">
+            <p>
+              Tourneying is a football tactical trend app.
+              Team manager schedule matches and the team results come from the rating of soccer tactics used.
+            </p>
+          </footer>
+        </main>
+      </div>
+    </div>
+  </body>
 </html>

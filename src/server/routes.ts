@@ -145,6 +145,7 @@ export function getForm(request: HttpRequest, service: AppService): HttpResponse
 		return respond(200, season.getForm(team));
 	}
 	const ncount = Number(countText);
+
 	if (!Number.isInteger(ncount) || ncount < 1) {
 		return fail(400, "count must be a positive integer");
 	}

@@ -84,7 +84,7 @@ export type GameView = {
     result?:GameResult;
 
 }
-export type StartingGamePoint = {
+export type StartGameInput = {
     seasonName:string;
     homeTeamId:string;
     awayTeamId:string;

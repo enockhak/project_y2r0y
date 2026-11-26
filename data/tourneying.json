@@ -1,0 +1,199 @@
+{
+  "version": 1,
+  "league": {
+    "seasons": [
+      {
+        "seasonName": "mono",
+        "teams": [
+          {
+            "id": "ARS",
+            "name": "Arsenal",
+            "city": "London"
+          },
+          {
+            "id": "CHE",
+            "name": "Chelsea",
+            "city": "London"
+          }
+        ],
+        "matches": []
+      },
+      {
+        "seasonName": "jmono",
+        "teams": [
+          {
+            "id": "ARS",
+            "name": "Arsenal",
+            "city": "London"
+          },
+          {
+            "id": "CHE",
+            "name": "Chelsea",
+            "city": "London"
+          },
+          {
+            "id": "LIV",
+            "name": "Liverpool",
+            "city": "Liverpool"
+          },
+          {
+            "id": "MCI",
+            "name": "Manchester City",
+            "city": "Manchester"
+          }
+        ],
+        "matches": []
+      },
+      {
+        "seasonName": "jojo",
+        "teams": [
+          {
+            "id": "ARS",
+            "name": "Arsenal",
+            "city": "London"
+          },
+          {
+            "id": "MCI",
+            "name": "Manchester City",
+            "city": "Manchester"
+          }
+        ],
+        "matches": []
+      },
+      {
+        "seasonName": "ijn",
+        "teams": [
+          {
+            "id": "ARS",
+            "name": "Arsenal",
+            "city": "London"
+          },
+          {
+            "id": "MCI",
+            "name": "Manchester City",
+            "city": "Manchester"
+          }
+        ],
+        "matches": []
+      },
+      {
+        "seasonName": "inijn",
+        "teams": [
+          {
+            "id": "ARS",
+            "name": "Arsenal",
+            "city": "London"
+          },
+          {
+            "id": "MCI",
+            "name": "Manchester City",
+            "city": "Manchester"
+          }
+        ],
+        "matches": []
+      },
+      {
+        "seasonName": "omo",
+        "teams": [
+          {
+            "id": "LIV",
+            "name": "Liverpool",
+            "city": "Liverpool"
+          },
+          {
+            "id": "MCI",
+            "name": "Manchester City",
+            "city": "Manchester"
+          }
+        ],
+        "matches": []
+      },
+      {
+        "seasonName": "omoh",
+        "teams": [
+          {
+            "id": "LIV",
+            "name": "Liverpool",
+            "city": "Liverpool"
+          },
+          {
+            "id": "MCI",
+            "name": "Manchester City",
+            "city": "Manchester"
+          }
+        ],
+        "matches": []
+      },
+      {
+        "seasonName": "omohih",
+        "teams": [
+          {
+            "id": "LIV",
+            "name": "Liverpool",
+            "city": "Liverpool"
+          },
+          {
+            "id": "MCI",
+            "name": "Manchester City",
+            "city": "Manchester"
+          }
+        ],
+        "matches": []
+      },
+      {
+        "seasonName": "hour",
+        "teams": [
+          {
+            "id": "ARS",
+            "name": "Arsenal",
+            "city": "London"
+          },
+          {
+            "id": "LIV",
+            "name": "Liverpool",
+            "city": "Liverpool"
+          }
+        ],
+        "matches": []
+      },
+      {
+        "seasonName": "h jnkourjnk",
+        "teams": [
+          {
+            "id": "ARS",
+            "name": "Arsenal",
+            "city": "London"
+          },
+          {
+            "id": "MCI",
+            "name": "Manchester City",
+            "city": "Manchester"
+          }
+        ],
+        "matches": []
+      },
+      {
+        "seasonName": "h jnkourjnknijopio",
+        "teams": [
+          {
+            "id": "ARS",
+            "name": "Arsenal",
+            "city": "London"
+          },
+          {
+            "id": "LIV",
+            "name": "Liverpool",
+            "city": "Liverpool"
+          },
+          {
+            "id": "MCI",
+            "name": "Manchester City",
+            "city": "Manchester"
+          }
+        ],
+        "matches": []
+      }
+    ]
+  },
+  "games": []
+}

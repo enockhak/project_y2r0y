@@ -2,11 +2,11 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
+import { z } from "zod";
 import { dispatch } from "../src/server/framework/router";
-import { matchData,seasonData  } from "../src/server/persistence";
+import { matchData, seasonData } from "../src/server/persistence";
 import { getStanding, routes } from "../src/server/routes";
 import { type AppService, startService } from "../src/server/service";
-import { z } from "zod";
 
 const SEASON_URL = "/seasons/2026-2027";
 
@@ -153,7 +153,7 @@ test("verifies that matches are saved correctly", async () => {
 		throw new Error("Expected the saved season to be restored");
 	}
 
-	const mbody = restoredSeason.getMatches().map(matchData)
+	const mbody = restoredSeason.getMatches().map(matchData);
 	expect(mbody).toEqual([matchBody]);
 });
 
@@ -318,185 +318,142 @@ test("rejects a count that is not a number", async () => {
 	});
 });
 
-
-
 async function createOverviewSeason(): Promise<void> {
-    const response = await dispatch(
-        routes,
-        service,
-        "POST",
-        "/seasons",
-        {
-            ...seasonBody,
-            matches: [
-                {
-                    homeTeamId: "ARS",
-                    awayTeamId: "LIV",
-                    date: "2026-11-01T12:00:00.000Z",
-                    status: "completed",
-                    homeScore: 24,
-                    awayScore: 8,
-                },
-                {
-                    homeTeamId: "LIV",
-                    awayTeamId: "ARS",
-                    date: "2026-11-02T12:00:00.000Z",
-                    status: "completed",
-                    homeScore: 16,
-                    awayScore: 16,
-                },
-                {
-                    homeTeamId: "LIV",
-                    awayTeamId: "ARS",
-                    date: "2026-12-10T12:00:00.000Z",
-                    status: "scheduled",
-                },
-                {
-                    homeTeamId: "ARS",
-                    awayTeamId: "LIV",
-                    date: "2026-12-05T12:00:00.000Z",
-                    status: "scheduled",
-                },
-            ],
-        },
-    );
+	const response = await dispatch(routes, service, "POST", "/seasons", {
+		...seasonBody,
+		matches: [
+			{
+				homeTeamId: "ARS",
+				awayTeamId: "LIV",
+				date: "2026-11-01T12:00:00.000Z",
+				status: "completed",
+				homeScore: 24,
+				awayScore: 8,
+			},
+			{
+				homeTeamId: "LIV",
+				awayTeamId: "ARS",
+				date: "2026-11-02T12:00:00.000Z",
+				status: "completed",
+				homeScore: 16,
+				awayScore: 16,
+			},
+			{
+				homeTeamId: "LIV",
+				awayTeamId: "ARS",
+				date: "2026-12-10T12:00:00.000Z",
+				status: "scheduled",
+			},
+			{
+				homeTeamId: "ARS",
+				awayTeamId: "LIV",
+				date: "2026-12-05T12:00:00.000Z",
+				status: "scheduled",
+			},
+		],
+	});
 
-    expect(response.status).toBe(201);
+	expect(response.status).toBe(201);
 }
 
 test("table returns teams ranked by points", async () => {
-    await createOverviewSeason();
+	await createOverviewSeason();
 
-    const response = await dispatch(
-        routes, service, "GET", `${SEASON_URL}/table`, undefined
-    );
+	const response = await dispatch(routes, service, "GET", `${SEASON_URL}/table`, undefined);
 
-    expect(response.status).toBe(200);
-    expect(response.body).toMatchObject([
-        {
-            team: { id: "ARS" },
-            points: 4,
-            ratingFor: 40,
-            ratingAgainst: 24,
-            ratingDifference: 16,
-        },
-        {
-            team: { id: "LIV" },
-            points: 1,
-        },
-    ]);
+	expect(response.status).toBe(200);
+	expect(response.body).toMatchObject([
+		{
+			team: { id: "ARS" },
+			points: 4,
+			ratingFor: 40,
+			ratingAgainst: 24,
+			ratingDifference: 16,
+		},
+		{
+			team: { id: "LIV" },
+			points: 1,
+		},
+	]);
 });
 
 test("table rejects a missing season", async () => {
-    const response = await dispatch(
-        routes, service, "GET", "/seasons/missing/table", undefined
-    );
+	const response = await dispatch(routes, service, "GET", "/seasons/missing/table", undefined);
 
-    expect(response.status).toBe(404);
+	expect(response.status).toBe(404);
 });
 test("game requests validate turns, survive restart, and update standings", async () => {
-    const created = await dispatch(
-        routes, service, "POST", "/seasons", seasonBody,
-    );
-    expect(created.status).toBe(201);
+	const created = await dispatch(routes, service, "POST", "/seasons", seasonBody);
+	expect(created.status).toBe(201);
 
-    const started = await dispatch(
-        routes, service, "POST", "/games",
-        {
-            seasonName: seasonBody.seasonName,
-            homeTeamId: "ARS",
-            awayTeamId: "LIV",
-            date: "2026-12-05T12:00:00.000Z",
-        },
-    );
-    expect(started.status).toBe(201);
+	const started = await dispatch(routes, service, "POST", "/games", {
+		seasonName: seasonBody.seasonName,
+		homeTeamId: "ARS",
+		awayTeamId: "LIV",
+		date: "2026-12-05T12:00:00.000Z",
+	});
+	expect(started.status).toBe(201);
 
-    const { id } = z.object({
-        id: z.string(),
-    }).parse(started.body);
+	const { id } = z
+		.object({
+			id: z.string(),
+		})
+		.parse(started.body);
 
-    const gameUrl = `/games/${id}`;
-    const choiceUrl = `${gameUrl}/choices`;
+	const gameUrl = `/games/${id}`;
+	const choiceUrl = `${gameUrl}/choices`;
 
-    const invalid = await dispatch(
-        routes, service, "POST", choiceUrl,
-        { choiceId: "not-a-choice", turn: 0 },
-    );
-    expect(invalid.status).toBe(400);
+	const invalid = await dispatch(routes, service, "POST", choiceUrl, { choiceId: "not-a-choice", turn: 0 });
+	expect(invalid.status).toBe(400);
 
-    const accepted = await dispatch(
-        routes, service, "POST", choiceUrl,
-        { choiceId: "compact", turn: 0 },
-    );
-    expect(accepted.status).toBe(200);
+	const accepted = await dispatch(routes, service, "POST", choiceUrl, { choiceId: "compact", turn: 0 });
+	expect(accepted.status).toBe(200);
 
-    const repeated = await dispatch(
-        routes, service, "POST", choiceUrl,
-        { choiceId: "compact", turn: 0 },
-    );
-    expect(repeated.status).toBe(409);
+	const repeated = await dispatch(routes, service, "POST", choiceUrl, { choiceId: "compact", turn: 0 });
+	expect(repeated.status).toBe(409);
 
-    const restored = await startService(savePath);
+	const restored = await startService(savePath);
 
-    const resumed = await dispatch(
-        routes, restored, "GET", gameUrl, undefined,
-    );
-    expect(resumed.status).toBe(200);
-    expect(resumed.body).toMatchObject({
-        status: "playing",
-        turn: 1,
-    });
+	const resumed = await dispatch(routes, restored, "GET", gameUrl, undefined);
+	expect(resumed.status).toBe(200);
+	expect(resumed.body).toMatchObject({
+		status: "playing",
+		turn: 1,
+	});
 
-    // Define how to submit and check one remaining choice.
-    async function submitChoice(
-        choiceId: string,
-        turn: number,
-    ): Promise<void> {
-        const response = await dispatch(
-            routes,
-            restored,
-            "POST",
-            choiceUrl,
-            { choiceId, turn },
-        );
+	// Define how to submit and check one remaining choice.
+	async function submitChoice(choiceId: string, turn: number): Promise<void> {
+		const response = await dispatch(routes, restored, "POST", choiceUrl, { choiceId, turn });
 
-        expect(response.status).toBe(200);
-    }
+		expect(response.status).toBe(200);
+	}
 
-    // Execute the remaining turns, one at a time.
-    await submitChoice("press", 1);
-    await submitChoice("wide", 2);
-    await submitChoice("middle", 3);
-    await submitChoice("overload", 4);
-    await submitChoice("wait", 5);
+	// Execute the remaining turns, one at a time.
+	await submitChoice("press", 1);
+	await submitChoice("wide", 2);
+	await submitChoice("middle", 3);
+	await submitChoice("overload", 4);
+	await submitChoice("wait", 5);
 
-    const restarted = await startService(savePath);
+	const restarted = await startService(savePath);
 
-    const completed = await dispatch(
-        routes, restarted, "GET", gameUrl, undefined,
-    );
-    expect(completed.status).toBe(200);
-    expect(completed.body).toMatchObject({
-        status: "completed",
-        result: {
-            homeRating: 24,
-            awayRating: 8,
-            outcome: "home",
-            homePoints: 3,
-            awayPoints: 0,
-        },
-    });
+	const completed = await dispatch(routes, restarted, "GET", gameUrl, undefined);
+	expect(completed.status).toBe(200);
+	expect(completed.body).toMatchObject({
+		status: "completed",
+		result: {
+			homeRating: 24,
+			awayRating: 8,
+			outcome: "home",
+			homePoints: 3,
+			awayPoints: 0,
+		},
+	});
 
-    const table = await dispatch(
-        routes,
-        restarted,
-        "GET",
-        `${SEASON_URL}/table`,
-        undefined,
-    );
-    expect(table.status).toBe(200);
-    expect(table.body).toMatchObject([
-        { team: { id: "ARS" }, played: 1, points: 3 },
-        { team: { id: "LIV" }, played: 1, points: 0 },
-    ]);
+	const table = await dispatch(routes, restarted, "GET", `${SEASON_URL}/table`, undefined);
+	expect(table.status).toBe(200);
+	expect(table.body).toMatchObject([
+		{ team: { id: "ARS" }, played: 1, points: 3 },
+		{ team: { id: "LIV" }, played: 1, points: 0 },
+	]);
 });

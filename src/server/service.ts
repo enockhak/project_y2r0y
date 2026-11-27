@@ -10,7 +10,7 @@ import { readJsonFile, writeJsonFile } from "./persistence";
 import { SCENARIOS } from "./scenarios";
 import { parseLeague } from "./validate";
 
-// This application's controlled club catalogue. Saved custom entries do not extend it.
+
 export const TEAM_CATALOG: readonly TeamData[] = [
 	{ id: "ARS", name: "Arsenal", city: "London" },
 	{ id: "CHE", name: "Chelsea", city: "London" },
@@ -24,17 +24,13 @@ export const TEAM_CATALOG: readonly TeamData[] = [
 
 // An error that a route can turn into an HTTP response.
 export class RequestError extends Error {
-	public constructor(
-		public readonly status: number,
-		message: string,
-	) {
+
+	public constructor( public readonly status: number, message: string) {
 		super(message);
 		this.name = "RequestError";
 	}
 }
 
-// Extract a successful Result's value.
-// If it failed, stop the operation by throwing an error.
 export function requireValue<T>(result: Result<T, string>, status = 400): T {
 	if (!result.ok) {
 		throw new RequestError(status, result.error);
@@ -43,7 +39,6 @@ export function requireValue<T>(result: Result<T, string>, status = 400): T {
 	return result.value;
 }
 
-// The state shared by the server's request handlers.
 export type AppService = {
 	name: string;
 	league: League;
@@ -58,14 +53,13 @@ export type Draft = {
 	games: Map<string, TacticalGame>;
 };
 
-// Create the games map if it does not exist yet.
 export function gamesOf(service: AppService): Map<string, TacticalGame> {
 	service.games ??= new Map<string, TacticalGame>();
 
 	return service.games;
 }
 
-// Check the structure of a game read from a JSON file.
+
 const savedGameSchema = z.object({
 	id: z.string().min(1),
 	seasonName: z.string().min(1),
@@ -75,14 +69,13 @@ const savedGameSchema = z.object({
 	choices: z.array(z.string()).max(6),
 });
 
-// The complete save file contains the league and its games.
+
 const snapshotSchema = z.object({
 	version: z.literal(1),
 	league: z.unknown(),
 	games: z.array(savedGameSchema),
 });
 
-// Check that a restored game agrees with its league fixture.
 function validateRestoredGame(league: League, game: TacticalGame): void {
 	const saved = game.save();
 	const season = league.getSeason(saved.seasonName);
@@ -115,7 +108,7 @@ function validateRestoredGame(league: League, game: TacticalGame): void {
 	}
 }
 
-// Recognise the earlier save format containing only a league.
+
 function isLegacyLeague(data: unknown): boolean {
 	return typeof data === "object" && data !== null && "seasons" in data && !("version" in data);
 }
@@ -123,7 +116,7 @@ function isLegacyLeague(data: unknown): boolean {
 export async function startService(savePath = "data/tourneying.json"): Promise<AppService> {
 	const raw = requireValue(await readJsonFile(savePath), 500);
 
-	// First run: there is no saved file.
+	
 	if (raw === undefined) {
 		return {
 			name: "EPL Tourneying",
@@ -133,7 +126,7 @@ export async function startService(savePath = "data/tourneying.json"): Promise<A
 		};
 	}
 
-	// Support an older league-only file when one is supplied.
+	
 	if (isLegacyLeague(raw)) {
 		return {
 			name: "EPL Tourneying",
@@ -143,19 +136,19 @@ export async function startService(savePath = "data/tourneying.json"): Promise<A
 		};
 	}
 
-	// Check the structure before using the saved data.
+	
 	const parsed = snapshotSchema.safeParse(raw);
 
 	if (!parsed.success) {
 		throw new Error("The saved Tourneying file has an invalid structure.");
 	}
 
-	// Rebuild the league using the existing model validation.
+
 	const league = requireValue(parseLeague(parsed.data.league), 500);
 
 	const games = new Map<string, TacticalGame>();
 
-	// Rebuild each game and verify its matching fixture.
+
 	for (const record of parsed.data.games) {
 		if (games.has(record.id)) {
 			throw new Error("Duplicate saved game ID.");
@@ -176,20 +169,20 @@ export async function startService(savePath = "data/tourneying.json"): Promise<A
 }
 
 export function mutate<T>(service: AppService, action: (draft: Draft) => T): Promise<T> {
-	// Wait for any previous change to finish.
+	
 	const previous = service.queue ?? Promise.resolve();
 
 	const operation = previous.then(async (): Promise<T> => {
-		// Reconstruct an independent copy of the league.
+	
 		const draft: Draft = {
 			league: requireValue(parseLeague(leagueData(service.league)), 500),
 			games: new Map(gamesOf(service)),
 		};
 
-		// Apply the requested change to the draft.
+        
 		const result = action(draft);
 
-		// Save the changed league and game choices together.
+
 		const saved = await writeJsonFile(service.savePath, {
 			version: 1,
 			league: leagueData(draft.league),
@@ -198,14 +191,14 @@ export function mutate<T>(service: AppService, action: (draft: Draft) => T): Pro
 
 		requireValue(saved, 500);
 
-		// Only accept the new state after saving succeeds.
+		
 		service.league = draft.league;
 		service.games = draft.games;
 
 		return result;
 	});
 
-	// A failed change must not block future changes.
+
 	service.queue = operation.then(
 		() => undefined,
 		() => undefined,

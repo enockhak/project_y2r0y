@@ -4,17 +4,7 @@ import type { Result } from "../result";
 
 import type { DashboardData, GameView, MatchData, SeasonData, StandingData, StartGameInput, TeamData } from "./types";
 
-import {
-	checked,
-	dashboardSchema,
-	gameSchema,
-	matchSchema,
-	seasonSchema,
-	seasonsSchema,
-	standingsSchema,
-	teamSchema,
-	teamsSchema,
-} from "./validate";
+import {checked, dashboardSchema, gameSchema,matchSchema,seasonSchema, seasonsSchema, standingsSchema, teamSchema, teamsSchema,} from "./validate";
 
 export type FixtureInput = { homeTeamId: string; awayTeamId: string; date: string };
 
@@ -113,7 +103,7 @@ export class HttpEplApi implements EplApi {
 		body?: unknown,
 	): Promise<Result<T, string>> {
 		try {
-			// RequestInit describes the options accepted by fetch.
+
 			const options: RequestInit = {
 				method,
 				headers: {
@@ -121,7 +111,7 @@ export class HttpEplApi implements EplApi {
 				},
 			};
 
-			// Add an outgoing JSON body when one was supplied.
+
 			if (body !== undefined) {
 				options.headers = {
 					accept: "application/json",
@@ -131,13 +121,13 @@ export class HttpEplApi implements EplApi {
 				options.body = JSON.stringify(body);
 			}
 
-			// Send the request and receive an HTTP Response object.
+			
 			const response = await this.fetcher(url, options);
 
-			// Read its body. Its structure is still unverified.
+
 			const data: unknown = await response.json();
 
-			// Handle an unsuccessful HTTP status, such as 404.
+
 			if (!response.ok) {
 				const parsed = errorSchema.safeParse(data);
 
@@ -147,14 +137,14 @@ export class HttpEplApi implements EplApi {
 				};
 			}
 
-			// Validate the successful response's structure.
+
 			return checked(schema, data);
 		} catch {
-			// Handle failures sending the request or reading its body.
+
 			return {
 				ok: false,
 				error: "Could not complete the request. Check that the server is running and try again.",
 			};
 		}
-	} // Ends request.
-} // Ends HttpEplApi.
+	} 
+} 

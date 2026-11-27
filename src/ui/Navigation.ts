@@ -53,6 +53,13 @@ export class Navigation {
 			const selected = control.getAttribute("data-page") === pageName;
 
 			control.classList.toggle("active", selected);
+			if (control.matches(".nav-button")) {
+				if (selected) {
+					control.setAttribute("aria-current", "page");
+				} else {
+					control.removeAttribute("aria-current");
+				}
+			}
 		}
 	}
 }

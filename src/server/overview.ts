@@ -31,21 +31,30 @@ export function seasonView(season: Season, games: Map<string, TacticalGame>): Se
 }
 
 export function tableFor(season: Season): StandingData[] {
-	return season.getTeams().map((team): StandingData => {
-		const row = season.getStanding(team);
+	return season
+		.getTeams()
+		.map((team): StandingData => {
+			const row = season.getStanding(team);
 
-		return {
-			team: teamData(team),
-			played: row.played,
-			wins: row.wins,
-			draws: row.draws,
-			losses: row.losses,
-			ratingFor: row.goalsFor,
-			ratingAgainst: row.goalsAgainst,
-			ratingDifference: row.goalDifference,
-			points: row.points,
-		};
-	});
+			return {
+				team: teamData(team),
+				played: row.played,
+				wins: row.wins,
+				draws: row.draws,
+				losses: row.losses,
+				ratingFor: row.goalsFor,
+				ratingAgainst: row.goalsAgainst,
+				ratingDifference: row.goalDifference,
+				points: row.points,
+			};
+		})
+		.sort(
+			(left, right) =>
+				right.points - left.points ||
+				right.ratingDifference - left.ratingDifference ||
+				right.ratingFor - left.ratingFor ||
+				left.team.name.localeCompare(right.team.name),
+		);
 }
 
 export function dashboardFor(season: Season, games: Map<string, TacticalGame>): DashboardData {

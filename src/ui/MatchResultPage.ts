@@ -1,7 +1,16 @@
-import type { GameView, TeamData } from "../client/types";
-
+import type { DecisionReview, GameView, MatchData, TeamData } from "../client/types";
 import { teamName } from "../view/matches";
 import { outcomeText, ratingText } from "../view/ratings";
+import { getElement, setText } from "./dom";
+
+type ResultSummary = {
+	home: string;
+	away: string;
+	homeRating: number;
+	awayRating: number;
+	outcome: string;
+	points: string;
+};
 
 export class MatchResultPage {
 	private readonly root: Document;
@@ -12,76 +21,71 @@ export class MatchResultPage {
 
 	public render(game: GameView, teams: readonly TeamData[]): void {
 		const result = game.result;
-
 		if (game.status !== "completed" || result === undefined) {
 			throw new Error("A completed game is required to display results.");
 		}
+		const home = teamName(teams, game.homeTeamId);
+		const away = teamName(teams, game.awayTeamId);
+		this.renderSummary({
+			home,
+			away,
+			homeRating: result.homeRating,
+			awayRating: result.awayRating,
+			outcome: outcomeText(game, teams),
+			points:
+				home + ": " + result.homePoints + " league points. " + away + ": " + result.awayPoints + " league points.",
+		});
+		this.renderDecisions(result.decisions, home, away);
+	}
 
-		const homeName = teamName(teams, game.homeTeamId);
-		const awayName = teamName(teams, game.awayTeamId);
+	public renderRecorded(match: MatchData, teams: readonly TeamData[]): void {
+		if (match.status !== "completed" || match.homeScore === undefined || match.awayScore === undefined) {
+			throw new Error("A completed match with both ratings is required.");
+		}
+		this.renderSummary({
+			home: teamName(teams, match.homeTeamId),
+			away: teamName(teams, match.awayTeamId),
+			homeRating: match.homeScore,
+			awayRating: match.awayScore,
+			outcome: "Recorded match result",
+			points: "This result is included in the league table.",
+		});
+		setText(this.root, "decision-review", "No tactical decision review is available for a manually recorded result.");
+	}
 
-		const pointsText =
-			`${homeName}: ${result.homePoints} league points. ` + `${awayName}: ${result.awayPoints} league points.`;
-
+	private renderSummary(summary: ResultSummary): void {
 		const fields = [
-			{
-				id: "result-outcome",
-				text: outcomeText(game, teams),
-			},
-			{
-				id: "result-home-name",
-				text: homeName,
-			},
-			{
-				id: "result-home-rating",
-				text: ratingText(result.homeRating),
-			},
-			{
-				id: "result-away-name",
-				text: awayName,
-			},
-			{
-				id: "result-away-rating",
-				text: ratingText(result.awayRating),
-			},
-			{
-				id: "result-league-points",
-				text: pointsText,
-			},
+			["result-home-name", summary.home],
+			["result-away-name", summary.away],
+			["result-home-rating", ratingText(summary.homeRating)],
+			["result-away-rating", ratingText(summary.awayRating)],
+			["result-outcome", summary.outcome],
+			["result-league-points", summary.points],
 		];
-
-		for (const field of fields) {
-			const element = this.root.getElementById(field.id);
-
-			if (element === null) {
-				throw new Error(`Missing HTML element: #${field.id}`);
-			}
-
-			element.textContent = field.text;
+		for (const [id, text] of fields) {
+			setText(this.root, id, text);
 		}
+	}
 
-		const review = this.root.getElementById("decision-review");
-
-		if (review === null) {
-			throw new Error("Missing HTML element: #decision-review");
-		}
-
+	private renderDecisions(decisions: readonly DecisionReview[], home: string, away: string): void {
+		const review = getElement(this.root, "decision-review");
 		review.replaceChildren();
-
-		for (const decision of result.decisions) {
-			let coachName = homeName;
-
-			if (decision.player === 1) {
-				coachName = awayName;
-			}
-
+		for (const decision of decisions) {
 			const paragraph = this.root.createElement("p");
-
+			const coach = decision.player === 0 ? home : away;
 			paragraph.textContent =
-				`Round ${decision.round} — ${coachName} — ` +
-				`${decision.scenario}: ${decision.choice} ` +
-				`(${decision.rating}/10). ${decision.explanation}`;
-
+				"Round " +
+				decision.round +
+				" — " +
+				coach +
+				" — " +
+				decision.scenario +
+				": " +
+				decision.choice +
+				" (" +
+				decision.rating +
+				"/10). " +
+				decision.explanation;
 			review.append(paragraph);
 		}
 	}

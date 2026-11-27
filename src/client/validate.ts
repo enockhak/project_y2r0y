@@ -15,6 +15,8 @@ export const teamSchema: z.ZodType<TeamData> = z.object({
 	city: nonEmptyString,
 });
 
+export const teamsSchema = z.array(teamSchema);
+
 export const matchSchema: z.ZodType<MatchData> = z
 	.object({
 		homeTeamId: nonEmptyString,

@@ -192,8 +192,185 @@
           }
         ],
         "matches": []
+      },
+      {
+        "seasonName": "Premier League Practice",
+        "teams": [
+          {
+            "id": "ARS",
+            "name": "Arsenal",
+            "city": "London"
+          },
+          {
+            "id": "CHE",
+            "name": "Chelsea",
+            "city": "London"
+          },
+          {
+            "id": "LIV",
+            "name": "Liverpool",
+            "city": "Liverpool"
+          },
+          {
+            "id": "MCI",
+            "name": "Manchester City",
+            "city": "Manchester"
+          },
+          {
+            "id": "jong",
+            "name": "nong",
+            "city": "oijm"
+          }
+        ],
+        "matches": []
+      },
+      {
+        "seasonName": "Hmong",
+        "teams": [
+          {
+            "id": "ARS",
+            "name": "Arsenal",
+            "city": "London"
+          },
+          {
+            "id": "CHE",
+            "name": "Chelsea",
+            "city": "London"
+          }
+        ],
+        "matches": [
+          {
+            "homeTeamId": "ARS",
+            "awayTeamId": "CHE",
+            "date": "2026-11-26T18:58:21.492Z",
+            "status": "scheduled"
+          },
+          {
+            "homeTeamId": "ARS",
+            "awayTeamId": "CHE",
+            "date": "2026-11-26T18:58:36.306Z",
+            "status": "completed",
+            "homeScore": 15,
+            "awayScore": 14
+          }
+        ]
+      },
+      {
+        "seasonName": "2025-26",
+        "teams": [
+          {
+            "id": "ARS",
+            "name": "Arsenal",
+            "city": "London"
+          },
+          {
+            "id": "CHE",
+            "name": "Chelsea",
+            "city": "London"
+          },
+          {
+            "id": "LIV",
+            "name": "Liverpool",
+            "city": "Liverpool"
+          },
+          {
+            "id": "MCI",
+            "name": "Manchester City",
+            "city": "Manchester"
+          },
+          {
+            "id": "jojhg",
+            "name": "omn",
+            "city": "om"
+          }
+        ],
+        "matches": [
+          {
+            "homeTeamId": "LIV",
+            "awayTeamId": "MCI",
+            "date": "2026-11-27T00:00:00.000Z",
+            "status": "scheduled"
+          },
+          {
+            "homeTeamId": "ARS",
+            "awayTeamId": "CHE",
+            "date": "2026-08-02T00:00:00.000Z",
+            "status": "scheduled"
+          },
+          {
+            "homeTeamId": "ARS",
+            "awayTeamId": "CHE",
+            "date": "2026-11-12T00:00:00.000Z",
+            "status": "completed",
+            "homeScore": 1,
+            "awayScore": 4
+          }
+        ]
+      },
+      {
+        "seasonName": "2026-27",
+        "teams": [
+          {
+            "id": "ARS",
+            "name": "Arsenal",
+            "city": "London"
+          },
+          {
+            "id": "CHE",
+            "name": "Chelsea",
+            "city": "London"
+          },
+          {
+            "id": "LIV",
+            "name": "Liverpool",
+            "city": "Liverpool"
+          },
+          {
+            "id": "MCI",
+            "name": "Manchester City",
+            "city": "Manchester"
+          },
+          {
+            "id": "EVE",
+            "name": "Everton",
+            "city": "Liverpool"
+          }
+        ],
+        "matches": []
       }
     ]
   },
-  "games": []
+  "games": [
+    {
+      "id": "f1266d68-daef-424b-9923-2b46e2c91036",
+      "seasonName": "Hmong",
+      "homeTeamId": "ARS",
+      "awayTeamId": "CHE",
+      "date": "2026-11-26T18:58:21.492Z",
+      "choices": []
+    },
+    {
+      "id": "45609517-7793-4e8a-899b-9e89729b3c10",
+      "seasonName": "Hmong",
+      "homeTeamId": "ARS",
+      "awayTeamId": "CHE",
+      "date": "2026-11-26T18:58:36.306Z",
+      "choices": [
+        "compact",
+        "press",
+        "middle",
+        "wide",
+        "cross",
+        "wait"
+      ]
+    },
+    {
+      "id": "a1a439ad-5aca-4913-bcc8-25be92d69620",
+      "seasonName": "2025-26",
+      "homeTeamId": "LIV",
+      "awayTeamId": "MCI",
+      "date": "2026-11-27T00:00:00.000Z",
+      "choices": []
+    }
+  ]
 }

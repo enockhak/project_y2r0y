@@ -96,7 +96,8 @@
           </nav>
 
           <p class="sidebar-note">
-            Take your turn on screen to predict  the rest English Premier League Season. 
+            Choose your teams, take tactical turns, and follow the season.
+          </p>
         </aside>
 
         <!-- Main content -->
@@ -201,6 +202,10 @@
                   </button>
                 </div>
               </form>
+              <div id="resume-match" class="panel-actions" hidden>
+                <p id="resume-match-label"></p>
+                <button id="resume-match-button" type="button">Resume unfinished match</button>
+              </div>
             </section>
 
             <div class="dashboard-grid">
@@ -248,71 +253,22 @@
 
             <details class="panel team-management">
               <summary>Manage teams</summary>
-
               <section>
-                <h3>Add an existing team to this season</h3>
-
+                <h3>Add a team from the server catalogue</h3>
                 <form id="add-existing-team-form">
                   <div class="field">
-                    <label for="existing-team">Team</label>
-
+                    <label for="existing-team">Team ID</label>
                     <select id="existing-team" required disabled>
                       <option value="">No teams loaded yet</option>
                     </select>
                   </div>
-
-                  <button
-                    id="add-existing-team-button"
-                    type="submit"
-                    disabled
-                  >
+                  <article id="selected-team-preview" class="team-card" aria-live="polite" hidden>
+                    <h4 id="selected-team-name"></h4>
+                    <p id="selected-team-city"></p>
+                    <p id="selected-team-id"></p>
+                  </article>
+                  <button id="add-existing-team-button" type="submit" disabled>
                     Add to season
-                  </button>
-                </form>
-              </section>
-
-              <section>
-                <h3>Create a custom team</h3>
-
-                <form id="create-team-form">
-                  <div class="field">
-                    <label for="new-team-id">Team ID</label>
-
-                    <input
-                      id="new-team-id"
-                      name="id"
-                      type="text"
-                      maxlength="40"
-                      required
-                    >
-                  </div>
-
-                  <div class="field">
-                    <label for="new-team-name">Team name</label>
-
-                    <input
-                      id="new-team-name"
-                      name="name"
-                      type="text"
-                      maxlength="80"
-                      required
-                    >
-                  </div>
-
-                  <div class="field">
-                    <label for="new-team-city">City</label>
-
-                    <input
-                      id="new-team-city"
-                      name="city"
-                      type="text"
-                      maxlength="80"
-                      required
-                    >
-                  </div>
-
-                  <button class="button-primary" type="submit">
-                    Create team
                   </button>
                 </form>
               </section>
@@ -349,7 +305,7 @@
             </section>
 
             <section class="panel">
-              <h2>Schedule a match</h2>
+              <h2>Schedule a fixture or record a result</h2>
 
               <form id="schedule-match-form">
                 <div class="field">
@@ -373,6 +329,25 @@
                   <input id="fixture-date" type="date" required>
                 </div>
 
+                <div class="field">
+                  <label for="fixture-status">Match status</label>
+                  <select id="fixture-status">
+                    <option value="scheduled">Scheduled fixture</option>
+                    <option value="completed">Completed result</option>
+                  </select>
+                </div>
+                <fieldset id="fixture-ratings" hidden>
+                  <legend>Recorded tactical ratings</legend>
+                  <div class="field">
+                    <label for="fixture-home-rating">Home rating</label>
+                    <input id="fixture-home-rating" type="number" min="0" max="30" step="1" disabled>
+                  </div>
+                  <div class="field">
+                    <label for="fixture-away-rating">Away rating</label>
+                    <input id="fixture-away-rating" type="number" min="0" max="30" step="1" disabled>
+                  </div>
+                  <p>For an existing result. Play a scheduled fixture to earn ratings from tactical choices.</p>
+                </fieldset>
                 <button
                   id="schedule-match-button"
                   class="button-primary"
@@ -626,45 +601,14 @@
           >
             <section class="panel">
               <h2 id="seasons-heading">Manage seasons</h2>
-
-              <div id="seasons-list">
-                <p>No seasons loaded.</p>
-              </div>
-            </section>
-
-            <section class="panel">
-              <h2>Create a season</h2>
-
-              <form id="create-season-form">
-                <div class="field">
-                  <label for="new-season-name">Season name</label>
-
-                  <input
-                    id="new-season-name"
-                    type="text"
-                    maxlength="80"
-                    required
-                  >
+              <p id="season-selection-note">Choose a season to get started.</p>
+              <div class="season-menu">
+                <button type="button" class="button-primary">Create season</button>
+                <div class="season-options">
+                  <button id="select-season-2025-26" type="button">2025-26</button>
+                  <button id="select-season-2026-27" type="button">2026-27</button>
                 </div>
-
-                <fieldset>
-                  <legend>Select at least two teams</legend>
-
-                  <!-- Available teams become checkboxes here. -->
-                  <div id="season-team-options">
-                    <p>No teams loaded.</p>
-                  </div>
-                </fieldset>
-
-                <button
-                  id="create-season-button"
-                  class="button-primary"
-                  type="submit"
-                  disabled
-                >
-                  Create season
-                </button>
-              </form>
+              </div>
             </section>
           </section>
 

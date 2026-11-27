@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import type { TeamData } from "../client/types";
 import { League } from "../league";
 import type { Result } from "../result";
 import { TacticalGame } from "../strategy";
@@ -8,6 +9,18 @@ import { leagueData } from "./overview";
 import { readJsonFile, writeJsonFile } from "./persistence";
 import { SCENARIOS } from "./scenarios";
 import { parseLeague } from "./validate";
+
+// This application's controlled club catalogue. Saved custom entries do not extend it.
+export const TEAM_CATALOG: readonly TeamData[] = [
+	{ id: "ARS", name: "Arsenal", city: "London" },
+	{ id: "CHE", name: "Chelsea", city: "London" },
+	{ id: "LIV", name: "Liverpool", city: "Liverpool" },
+	{ id: "MCI", name: "Manchester City", city: "Manchester" },
+	{ id: "MUN", name: "Manchester United", city: "Manchester" },
+	{ id: "TOT", name: "Tottenham Hotspur", city: "London" },
+	{ id: "EVE", name: "Everton", city: "Liverpool" },
+	{ id: "NEW", name: "Newcastle United", city: "Newcastle upon Tyne" },
+];
 
 // An error that a route can turn into an HTTP response.
 export class RequestError extends Error {

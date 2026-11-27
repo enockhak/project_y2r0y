@@ -1,5 +1,21 @@
 export type SelectItem = { value: string; label: string };
 
+export function getInput(root: Document, id: string): HTMLInputElement {
+	const found = getElement(root, id);
+	if (!(found instanceof HTMLInputElement)) {
+		throw new Error("#" + id + " must be an input element.");
+	}
+	return found;
+}
+
+export function getForm(root: Document, id: string): HTMLFormElement {
+	const found = getElement(root, id);
+	if (!(found instanceof HTMLFormElement)) {
+		throw new Error("#" + id + " must be a form element.");
+	}
+	return found;
+}
+
 export function getElement(root: Document, id: string): HTMLElement {
 	const found = root.getElementById(id);
 

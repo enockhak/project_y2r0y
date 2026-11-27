@@ -1154,3 +1154,36 @@ tbody td:last-child {
 [hidden] {
   display: none !important;
 }
+
+
+
+.season-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.season-options {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 160px;
+  background: white;
+  border: 1px solid #ccc;
+  z-index: 10;
+}
+
+.season-options button {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  background: white;
+  color: #222;
+  border: 0;
+  cursor: pointer;
+}
+
+.season-menu:hover .season-options,
+.season-menu:focus-within .season-options {
+  display: block;
+}

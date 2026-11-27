@@ -1,25 +1,20 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-
+import { SEASON_NAMES } from "../client/starterSeason";
 import type { League } from "../league";
 import type { Season } from "../season";
 import { TacticalGame } from "../strategy";
 import type { Team } from "../team";
-
 import { fail, type HttpRequest, type HttpResponse, type Route, respond } from "./framework/router";
-
 import { dashboardFor, leagueData, seasonView, tableFor } from "./overview";
-
 import { matchData, seasonData, teamData } from "./persistence";
-
 import { SCENARIOS } from "./scenarios";
-
-import { type AppService, type Draft, gamesOf, mutate, RequestError, requireValue } from "./service";
-
+import { type AppService, type Draft, gamesOf, mutate, RequestError, requireValue, TEAM_CATALOG } from "./service";
 import { parseLeague, parseMatch, parseSeason, parseTeam } from "./validate";
 
 export const routes: Route<AppService>[] = [
 	{ method: "GET", pattern: "/health", handler: getHealth },
+	{ method: "GET", pattern: "/teams", handler: getTeams },
 	{ method: "GET", pattern: "/seasons", handler: getSeasons },
 	{ method: "POST", pattern: "/seasons", handler: postSeason },
 	{ method: "POST", pattern: "/seasons/:seasonName/teams", handler: Postteam },
@@ -33,6 +28,8 @@ export const routes: Route<AppService>[] = [
 	{ method: "GET", pattern: "/games/:gameId", handler: getGame },
 	{ method: "POST", pattern: "/games/:gameId/choices", handler: postChoice },
 ];
+
+const addTeamSchema = z.object({ teamId: z.string().min(1) }).strict();
 
 const startGameSchema = z.object({
 	seasonName: z.string().min(1),
@@ -62,6 +59,14 @@ function seasonFor(league: League, seasonName: string): Season {
 		throw new RequestError(404, "Season not found");
 	}
 	return season;
+}
+
+function catalogTeam(teamId: string): Team {
+	const record = TEAM_CATALOG.find((entry) => entry.id === teamId);
+	if (record === undefined) {
+		throw new RequestError(400, "Choose a team ID from the server catalogue.");
+	}
+	return requireValue(parseTeam(record));
 }
 
 function teamFor(season: Season, teamId: string): Team {
@@ -132,6 +137,13 @@ export function getHealth(_request: HttpRequest, service: AppService): HttpRespo
 	return respond(200, { ok: true, service: service.name });
 }
 
+export function getTeams(_request: HttpRequest, _service: AppService): HttpResponse {
+	return respond(
+		200,
+		TEAM_CATALOG.map((team) => ({ ...team })),
+	);
+}
+
 export function getSeasons(request: HttpRequest, service: AppService): HttpResponse {
 	return read(() => {
 		if (Object.keys(request.query).length > 0) {
@@ -140,7 +152,10 @@ export function getSeasons(request: HttpRequest, service: AppService): HttpRespo
 
 		const games = gamesOf(service);
 
-		return service.league.getSeasons().map((season) => seasonView(season, games));
+		return service.league
+			.getSeasons()
+			.filter((season) => SEASON_NAMES.includes(season.getSeasonName()))
+			.map((season) => seasonView(season, games));
 	});
 }
 
@@ -148,6 +163,16 @@ export function postSeason(request: HttpRequest, service: AppService): Promise<H
 	return change(service, 201, (draft) => {
 		const season = requireValue(parseSeason(request.body));
 
+		if (!SEASON_NAMES.includes(season.getSeasonName())) {
+			throw new RequestError(400, "Choose 2025-26 or 2026-27.");
+		}
+
+		for (const team of season.getTeams()) {
+			const canonical = catalogTeam(team.getId());
+			if (team.getName() !== canonical.getName() || team.getCity() !== canonical.getCity()) {
+				throw new RequestError(400, "Use the team details from the server catalogue.");
+			}
+		}
 		requireValue(draft.league.addSeason(season), 409);
 
 		return seasonData(season);
@@ -157,7 +182,8 @@ export function postSeason(request: HttpRequest, service: AppService): Promise<H
 // Retain the existing exported name for compatibility.
 export function Postteam(request: HttpRequest, service: AppService): Promise<HttpResponse> {
 	return change(service, 201, (draft) => {
-		const team = requireValue(parseTeam(request.body));
+		const input = parseBody(addTeamSchema, request.body);
+		const team = catalogTeam(input.teamId);
 		const season = seasonFor(draft.league, request.params.seasonName);
 
 		requireValue(season.addTeam(team), 409);
@@ -257,120 +283,4 @@ export function getDashboard(request: HttpRequest, service: AppService): HttpRes
 		return dashboardFor(season, gamesOf(service));
 	});
 }
-
-export function postGame(request: HttpRequest, service: AppService): Promise<HttpResponse> {
-	return change(service, 201, (draft) => {
-		const input = parseBody(startGameSchema, request.body);
-		const season = seasonFor(draft.league, input.seasonName);
-
-		const teams = new Map(season.getTeams().map((team) => [team.getId(), team]));
-
-		// Reuse the existing match validation for the teams
-		// and date.
-		const candidate = requireValue(
-			parseMatch(
-				{
-					homeTeamId: input.homeTeamId,
-					awayTeamId: input.awayTeamId,
-					date: input.date ?? new Date().toISOString(),
-					status: "scheduled",
-				},
-				teams,
-			),
-		);
-
-		const date = candidate.getDate().toISOString();
-
-		const existingGame = [...draft.games.values()].find((storedGame) => {
-			const saved = storedGame.save();
-
-			return (
-				saved.seasonName === input.seasonName &&
-				saved.homeTeamId === input.homeTeamId &&
-				saved.awayTeamId === input.awayTeamId &&
-				saved.date === date
-			);
-		});
-
-		if (existingGame !== undefined) {
-			return existingGame.view();
-		}
-
-		const fixture = season
-			.getMatches()
-			.find(
-				(match) =>
-					match.getHomeTeam().getId() === input.homeTeamId &&
-					match.getAwayTeam().getId() === input.awayTeamId &&
-					match.getDate().toISOString() === date,
-			);
-
-		if (fixture !== undefined && fixture.getStatus() !== "scheduled") {
-			throw new RequestError(409, "Only a scheduled fixture can start a tactical game");
-		}
-
-		if (fixture === undefined) {
-			requireValue(season.addMatch(candidate));
-		}
-		const game = new TacticalGame(
-			{
-				id: randomUUID(),
-				seasonName: input.seasonName,
-				homeTeamId: input.homeTeamId,
-				awayTeamId: input.awayTeamId,
-				date,
-				choices: [],
-			},
-			SCENARIOS,
-		);
-
-		draft.games.set(game.save().id, game);
-
-		return game.view();
-	});
-}
-
-export function getGame(request: HttpRequest, service: AppService): HttpResponse {
-	return read(() => {
-		const game = gamesOf(service).get(request.params.gameId);
-
-		if (game === undefined) {
-			throw new RequestError(404, "Game not found");
-		}
-
-		return game.view();
-	});
-}
-
-export function postChoice(request: HttpRequest, service: AppService): Promise<HttpResponse> {
-	return change(service, 200, (draft) => {
-		const input = parseBody(choiceSchema, request.body);
-		const game = draft.games.get(request.params.gameId);
-
-		if (game === undefined) {
-			throw new RequestError(404, "Game not found");
-		}
-
-		const view = game.view();
-
-		if (view.status === "completed" || view.turn !== input.turn) {
-			throw new RequestError(409, "This turn is no longer current. Reopen the match.");
-		}
-
-		let updated: TacticalGame;
-
-		try {
-			updated = game.choose(input.choiceId);
-		} catch (error) {
-			throw new RequestError(400, error instanceof Error ? error.message : "Invalid tactical choice");
-		}
-
-		if (updated.view().status === "completed") {
-			completeFixture(draft, updated);
-		}
-
-		draft.games.set(updated.save().id, updated);
-
-		return updated.view();
-	});
 }

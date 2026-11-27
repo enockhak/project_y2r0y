@@ -7,15 +7,16 @@ import { dispatch } from "../src/server/framework/router";
 import { matchData, seasonData } from "../src/server/persistence";
 import { getStanding, routes } from "../src/server/routes";
 import { type AppService, startService } from "../src/server/service";
+import { parseSeason } from "../src/server/validate";
 
-const SEASON_URL = "/seasons/2026-2027";
+const SEASON_URL = "/seasons/2026-27";
 
 let directory: string;
 let savePath: string;
 let service: AppService;
 
 const seasonBody = {
-	seasonName: "2026-2027",
+	seasonName: "2026-27",
 	teams: [
 		{ id: "ARS", name: "Arsenal", city: "London" },
 		{ id: "LIV", name: "Liverpool", city: "Liverpool" },
@@ -76,12 +77,12 @@ test("initialize the season by dispatching a POST request", async () => {
 	const chelseaBody = { id: "CHE", name: "Chelsea", city: "London" };
 
 	//  Adding Chelsea.
-	const added = await dispatch(routes, service, "POST", "/seasons/2026-2027/teams", chelseaBody);
+	const added = await dispatch(routes, service, "POST", "/seasons/2026-27/teams", { teamId: "CHE" });
 	expect(added.status).toBe(201);
 	expect(added.body).toEqual(chelseaBody);
 
 	const restarted = await startService(savePath);
-	const restoredSeason = restarted.league.getSeason("2026-2027");
+	const restoredSeason = restarted.league.getSeason("2026-27");
 
 	expect(restoredSeason).toBeDefined();
 
@@ -98,10 +99,8 @@ test("duplicating a dispatch another team", async () => {
 	const created = await dispatch(routes, service, "POST", "/seasons", seasonBody);
 	expect(created.status).toBe(201);
 
-	const arsenalBody = { id: "ARS", name: "Arsenal", city: "London" };
-
 	//  Adding Arsenal.
-	const added = await dispatch(routes, service, "POST", "/seasons/2026-2027/teams", arsenalBody);
+	const added = await dispatch(routes, service, "POST", "/seasons/2026-27/teams", { teamId: "ARS" });
 	expect(added.status).toBe(409);
 	expect(added.body).toEqual({
 		error: "A team with that ID already exists in this season",
@@ -109,7 +108,7 @@ test("duplicating a dispatch another team", async () => {
 	//expect(added.body).toEqual(arsenalBody);
 
 	const restarted = await startService(savePath);
-	const restoredSeason = restarted.league.getSeason("2026-2027");
+	const restoredSeason = restarted.league.getSeason("2026-27");
 
 	expect(restoredSeason).toBeDefined();
 
@@ -140,12 +139,12 @@ test("verifies that matches are saved correctly", async () => {
 	};
 
 	//  Adding a match.
-	const added = await dispatch(routes, service, "POST", "/seasons/2026-2027/matches", matchBody);
+	const added = await dispatch(routes, service, "POST", "/seasons/2026-27/matches", matchBody);
 	expect(added.status).toBe(201);
 	expect(added.body).toEqual(matchBody);
 
 	const restarted = await startService(savePath);
-	const restoredSeason = restarted.league.getSeason("2026-2027");
+	const restoredSeason = restarted.league.getSeason("2026-27");
 
 	expect(restoredSeason).toBeDefined();
 
@@ -172,12 +171,12 @@ test("testing matche with the same teams", async () => {
 	};
 
 	//  Adding a match.
-	const added = await dispatch(routes, service, "POST", "/seasons/2026-2027/matches", matchBody);
+	const added = await dispatch(routes, service, "POST", "/seasons/2026-27/matches", matchBody);
 	expect(added.status).toBe(400);
 	expect(added.body).toEqual({ error: "Home team and away team cannot be the same" });
 
 	const restarted = await startService(savePath);
-	const restoredSeason = restarted.league.getSeason("2026-2027");
+	const restoredSeason = restarted.league.getSeason("2026-27");
 
 	expect(restoredSeason).toBeDefined();
 
@@ -201,10 +200,10 @@ test("verifies get handler for  ars-liv standing", async () => {
 		awayScore: 1,
 	};
 	//  Adding a match.
-	const recorded = await dispatch(routes, service, "POST", "/seasons/2026-2027/matches", matchBody);
+	const recorded = await dispatch(routes, service, "POST", "/seasons/2026-27/matches", matchBody);
 	expect(recorded.status).toBe(201);
 
-	const response = await dispatch(routes, service, "GET", "/seasons/2026-2027/teams/ARS/standing", undefined);
+	const response = await dispatch(routes, service, "GET", "/seasons/2026-27/teams/ARS/standing", undefined);
 	expect(response.status).toBe(200);
 	expect(response.body).toEqual({
 		team: { id: "ARS", name: "Arsenal", city: "London" },
@@ -230,10 +229,10 @@ test("verifies get handler for  fixture for Arsenal", async () => {
 		status: "scheduled",
 	};
 	//  Adding a match.
-	const recorded = await dispatch(routes, service, "POST", "/seasons/2026-2027/matches", matchBody);
+	const recorded = await dispatch(routes, service, "POST", "/seasons/2026-27/matches", matchBody);
 	expect(recorded.status).toBe(201);
 
-	const response = await dispatch(routes, service, "GET", "/seasons/2026-2027/teams/ARS/fixtures", undefined);
+	const response = await dispatch(routes, service, "GET", "/seasons/2026-27/teams/ARS/fixtures", undefined);
 	expect(response.status).toBe(200);
 	expect(response.body).toEqual([matchBody]);
 });
@@ -260,13 +259,13 @@ test("returns all completed matches newest first", async () => {
 		awayScore: 1,
 	};
 
-	const first = await dispatch(routes, service, "POST", "/seasons/2026-2027/matches", olderMatch);
+	const first = await dispatch(routes, service, "POST", "/seasons/2026-27/matches", olderMatch);
 	expect(first.status).toBe(201);
 
-	const second = await dispatch(routes, service, "POST", "/seasons/2026-2027/matches", newerMatch);
+	const second = await dispatch(routes, service, "POST", "/seasons/2026-27/matches", newerMatch);
 	expect(second.status).toBe(201);
 
-	const response = await dispatch(routes, service, "GET", "/seasons/2026-2027/teams/ARS/form", undefined);
+	const response = await dispatch(routes, service, "GET", "/seasons/2026-27/teams/ARS/form", undefined);
 
 	expect(response.status).toBe(200);
 	expect(response.body).toEqual([newerMatch, olderMatch]);
@@ -294,13 +293,13 @@ test("returns only the newest match when count is one", async () => {
 		awayScore: 1,
 	};
 
-	const first = await dispatch(routes, service, "POST", "/seasons/2026-2027/matches", olderMatch);
+	const first = await dispatch(routes, service, "POST", "/seasons/2026-27/matches", olderMatch);
 	expect(first.status).toBe(201);
 
-	const second = await dispatch(routes, service, "POST", "/seasons/2026-2027/matches", newerMatch);
+	const second = await dispatch(routes, service, "POST", "/seasons/2026-27/matches", newerMatch);
 	expect(second.status).toBe(201);
 
-	const response = await dispatch(routes, service, "GET", "/seasons/2026-2027/teams/ARS/form?count=1", undefined);
+	const response = await dispatch(routes, service, "GET", "/seasons/2026-27/teams/ARS/form?count=1", undefined);
 
 	expect(response.status).toBe(200);
 	expect(response.body).toEqual([newerMatch]);
@@ -310,7 +309,7 @@ test("rejects a count that is not a number", async () => {
 	const created = await dispatch(routes, service, "POST", "/seasons", seasonBody);
 	expect(created.status).toBe(201);
 
-	const response = await dispatch(routes, service, "GET", "/seasons/2026-2027/teams/ARS/form?count=abc", undefined);
+	const response = await dispatch(routes, service, "GET", "/seasons/2026-27/teams/ARS/form?count=abc", undefined);
 
 	expect(response.status).toBe(400);
 	expect(response.body).toEqual({
@@ -456,4 +455,88 @@ test("game requests validate turns, survive restart, and update standings", asyn
 		{ team: { id: "ARS" }, played: 1, points: 3 },
 		{ team: { id: "LIV" }, played: 1, points: 0 },
 	]);
+});
+
+test("rejects a season name outside the two available choices", async () => {
+	const response = await dispatch(routes, service, "POST", "/seasons", {
+		...seasonBody,
+		seasonName: "mono",
+	});
+
+	expect(response.status).toBe(400);
+	expect(response.body).toEqual({
+		error: "Choose 2025-26 or 2026-27.",
+	});
+	expect(service.league.getSeasons()).toEqual([]);
+});
+
+test("listing hides earlier season names without removing their stored records", async () => {
+	const created = await dispatch(routes, service, "POST", "/seasons", seasonBody);
+	expect(created.status).toBe(201);
+	const legacy = parseSeason({ ...seasonBody, seasonName: "Earlier season" });
+	if (!legacy.ok) {
+		throw new Error(legacy.error);
+	}
+	expect(service.league.addSeason(legacy.value).ok).toBe(true);
+	const response = await dispatch(routes, service, "GET", "/seasons", undefined);
+	expect(response.status).toBe(200);
+	expect(response.body).toEqual([seasonBody]);
+	expect(service.league.getSeason("Earlier season")).toBeDefined();
+});
+
+test("the server supplies a controlled team catalogue without changing any seasons", async () => {
+	const response = await dispatch(routes, service, "GET", "/teams", undefined);
+	expect(response.status).toBe(200);
+	expect(response.body).toEqual(
+		expect.arrayContaining([
+			{ id: "ARS", name: "Arsenal", city: "London" },
+			{ id: "MUN", name: "Manchester United", city: "Manchester" },
+		]),
+	);
+	expect(service.league.getSeasons()).toHaveLength(0);
+});
+
+test("adding a team uses only its catalogue ID and saves canonical details", async () => {
+	await dispatch(routes, service, "POST", "/seasons", seasonBody);
+	const added = await dispatch(routes, service, "POST", `${SEASON_URL}/teams`, { teamId: "MUN" });
+	expect(added.status).toBe(201);
+	expect(added.body).toEqual({ id: "MUN", name: "Manchester United", city: "Manchester" });
+	const restored = await startService(savePath);
+	expect(
+		restored.league
+			.getSeason(seasonBody.seasonName)
+			?.getTeams()
+			.map((team) => team.getName()),
+	).toContain("Manchester United");
+	const duplicate = await dispatch(routes, service, "POST", `${SEASON_URL}/teams`, { teamId: "MUN" });
+	expect(duplicate.status).toBe(409);
+	expect(service.league.getSeason(seasonBody.seasonName)?.getTeams()).toHaveLength(3);
+});
+
+test("unknown IDs and supplied custom details cannot add a team", async () => {
+	await dispatch(routes, service, "POST", "/seasons", seasonBody);
+	const unknown = await dispatch(routes, service, "POST", `${SEASON_URL}/teams`, { teamId: "UNWANTED" });
+	expect(unknown.status).toBe(400);
+	expect(unknown.body).toEqual({ error: "Choose a team ID from the server catalogue." });
+	const forged = await dispatch(routes, service, "POST", `${SEASON_URL}/teams`, {
+		teamId: "MUN",
+		name: "Random name",
+		city: "Random city",
+	});
+	expect(forged.status).toBe(400);
+	expect(service.league.getSeason(seasonBody.seasonName)?.getTeams()).toHaveLength(2);
+});
+
+test("season creation cannot bypass the catalogue using custom or altered team details", async () => {
+	const unknown = await dispatch(routes, service, "POST", "/seasons", {
+		...seasonBody,
+		teams: [seasonBody.teams[0], { id: "UNWANTED", name: "Random name", city: "Random city" }],
+	});
+	expect(unknown.status).toBe(400);
+	const altered = await dispatch(routes, service, "POST", "/seasons", {
+		...seasonBody,
+		teams: [seasonBody.teams[0], { id: "MUN", name: "Random name", city: "Random city" }],
+	});
+	expect(altered.status).toBe(400);
+	expect(service.league.getSeasons()).toHaveLength(0);
 });

@@ -13,6 +13,7 @@ import {
 	seasonsSchema,
 	standingsSchema,
 	teamSchema,
+	teamsSchema,
 } from "./validate";
 
 export type FixtureInput = { homeTeamId: string; awayTeamId: string; date: string };
@@ -20,13 +21,16 @@ export type FixtureInput = { homeTeamId: string; awayTeamId: string; date: strin
 //what UI will be able to do
 
 export interface EplApi {
+	listTeams(): Promise<Result<TeamData[], string>>;
 	listSeasons(): Promise<Result<SeasonData[], string>>;
 
 	createSeason(seasonName: string, teams: TeamData[]): Promise<Result<SeasonData, string>>;
 
-	addTeam(seasonName: string, team: TeamData): Promise<Result<TeamData, string>>;
+	addTeam(seasonName: string, teamId: string): Promise<Result<TeamData, string>>;
 
 	schedule(seasonName: string, fixture: FixtureInput): Promise<Result<MatchData, string>>;
+
+	recordMatch(seasonName: string, match: MatchData): Promise<Result<MatchData, string>>;
 
 	table(seasonName: string): Promise<Result<StandingData[], string>>;
 
@@ -48,6 +52,10 @@ export class HttpEplApi implements EplApi {
 		this.fetcher = fetchFunction;
 	}
 
+	public listTeams(): Promise<Result<TeamData[], string>> {
+		return this.request("GET", "teams", teamsSchema);
+	}
+
 	public listSeasons(): Promise<Result<SeasonData[], string>> {
 		return this.request("GET", "seasons", seasonsSchema);
 	}
@@ -60,8 +68,8 @@ export class HttpEplApi implements EplApi {
 		});
 	}
 
-	public addTeam(seasonName: string, team: TeamData): Promise<Result<TeamData, string>> {
-		return this.request("POST", `seasons/${encodeURIComponent(seasonName)}/teams`, teamSchema, team);
+	public addTeam(seasonName: string, teamId: string): Promise<Result<TeamData, string>> {
+		return this.request("POST", `seasons/${encodeURIComponent(seasonName)}/teams`, teamSchema, { teamId });
 	}
 
 	public schedule(seasonName: string, fixture: FixtureInput): Promise<Result<MatchData, string>> {
@@ -73,6 +81,10 @@ export class HttpEplApi implements EplApi {
 
 	public table(seasonName: string): Promise<Result<StandingData[], string>> {
 		return this.request("GET", `seasons/${encodeURIComponent(seasonName)}/table`, standingsSchema);
+	}
+
+	public recordMatch(seasonName: string, match: MatchData): Promise<Result<MatchData, string>> {
+		return this.request("POST", `seasons/${encodeURIComponent(seasonName)}/matches`, matchSchema, match);
 	}
 
 	public dashboard(seasonName: string): Promise<Result<DashboardData, string>> {

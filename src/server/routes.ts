@@ -283,4 +283,120 @@ export function getDashboard(request: HttpRequest, service: AppService): HttpRes
 		return dashboardFor(season, gamesOf(service));
 	});
 }
+
+export function postGame(request: HttpRequest, service: AppService): Promise<HttpResponse> {
+	return change(service, 201, (draft) => {
+		const input = parseBody(startGameSchema, request.body);
+		const season = seasonFor(draft.league, input.seasonName);
+
+		const teams = new Map(season.getTeams().map((team) => [team.getId(), team]));
+
+		// Reuse the existing match validation for the teams
+		// and date.
+		const candidate = requireValue(
+			parseMatch(
+				{
+					homeTeamId: input.homeTeamId,
+					awayTeamId: input.awayTeamId,
+					date: input.date ?? new Date().toISOString(),
+					status: "scheduled",
+				},
+				teams,
+			),
+		);
+
+		const date = candidate.getDate().toISOString();
+
+		const existingGame = [...draft.games.values()].find((storedGame) => {
+			const saved = storedGame.save();
+
+			return (
+				saved.seasonName === input.seasonName &&
+				saved.homeTeamId === input.homeTeamId &&
+				saved.awayTeamId === input.awayTeamId &&
+				saved.date === date
+			);
+		});
+
+		if (existingGame !== undefined) {
+			return existingGame.view();
+		}
+
+		const fixture = season
+			.getMatches()
+			.find(
+				(match) =>
+					match.getHomeTeam().getId() === input.homeTeamId &&
+					match.getAwayTeam().getId() === input.awayTeamId &&
+					match.getDate().toISOString() === date,
+			);
+
+		if (fixture !== undefined && fixture.getStatus() !== "scheduled") {
+			throw new RequestError(409, "Only a scheduled fixture can start a tactical game");
+		}
+
+		if (fixture === undefined) {
+			requireValue(season.addMatch(candidate));
+		}
+		const game = new TacticalGame(
+			{
+				id: randomUUID(),
+				seasonName: input.seasonName,
+				homeTeamId: input.homeTeamId,
+				awayTeamId: input.awayTeamId,
+				date,
+				choices: [],
+			},
+			SCENARIOS,
+		);
+
+		draft.games.set(game.save().id, game);
+
+		return game.view();
+	});
+}
+
+export function getGame(request: HttpRequest, service: AppService): HttpResponse {
+	return read(() => {
+		const game = gamesOf(service).get(request.params.gameId);
+
+		if (game === undefined) {
+			throw new RequestError(404, "Game not found");
+		}
+
+		return game.view();
+	});
+}
+
+export function postChoice(request: HttpRequest, service: AppService): Promise<HttpResponse> {
+	return change(service, 200, (draft) => {
+		const input = parseBody(choiceSchema, request.body);
+		const game = draft.games.get(request.params.gameId);
+
+		if (game === undefined) {
+			throw new RequestError(404, "Game not found");
+		}
+
+		const view = game.view();
+
+		if (view.status === "completed" || view.turn !== input.turn) {
+			throw new RequestError(409, "This turn is no longer current. Reopen the match.");
+		}
+
+		let updated: TacticalGame;
+
+		try {
+			updated = game.choose(input.choiceId);
+		} catch (error) {
+			throw new RequestError(400, error instanceof Error ? error.message : "Invalid tactical choice");
+		}
+
+		if (updated.view().status === "completed") {
+			completeFixture(draft, updated);
+		}
+
+		draft.games.set(updated.save().id, updated);
+
+		return updated.view();
+	});
 }

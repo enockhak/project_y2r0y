@@ -304,6 +304,32 @@
             "status": "completed",
             "homeScore": 1,
             "awayScore": 4
+          },
+          {
+            "homeTeamId": "MCI",
+            "awayTeamId": "LIV",
+            "date": "2026-11-27T16:05:26.395Z",
+            "status": "completed",
+            "homeScore": 14,
+            "awayScore": 15
+          },
+          {
+            "homeTeamId": "ARS",
+            "awayTeamId": "CHE",
+            "date": "2026-11-25T00:00:00.000Z",
+            "status": "scheduled"
+          },
+          {
+            "homeTeamId": "MCI",
+            "awayTeamId": "LIV",
+            "date": "2026-11-27T18:36:41.904Z",
+            "status": "scheduled"
+          },
+          {
+            "homeTeamId": "ARS",
+            "awayTeamId": "CHE",
+            "date": "2026-11-19T00:00:00.000Z",
+            "status": "scheduled"
           }
         ]
       },
@@ -334,6 +360,21 @@
             "id": "EVE",
             "name": "Everton",
             "city": "Liverpool"
+          },
+          {
+            "id": "MUN",
+            "name": "Manchester United",
+            "city": "Manchester"
+          },
+          {
+            "id": "TOT",
+            "name": "Tottenham Hotspur",
+            "city": "London"
+          },
+          {
+            "id": "NEW",
+            "name": "Newcastle United",
+            "city": "Newcastle upon Tyne"
           }
         ],
         "matches": []
@@ -371,6 +412,31 @@
       "awayTeamId": "MCI",
       "date": "2026-11-27T00:00:00.000Z",
       "choices": []
+    },
+    {
+      "id": "2a42de4b-a7db-45a9-84db-595b904fc849",
+      "seasonName": "2025-26",
+      "homeTeamId": "MCI",
+      "awayTeamId": "LIV",
+      "date": "2026-11-27T16:05:26.395Z",
+      "choices": [
+        "press",
+        "compact",
+        "long",
+        "middle",
+        "cross",
+        "cross"
+      ]
+    },
+    {
+      "id": "d9cac2fa-0844-4b11-9f6d-67aa1029c795",
+      "seasonName": "2025-26",
+      "homeTeamId": "MCI",
+      "awayTeamId": "LIV",
+      "date": "2026-11-27T18:36:41.904Z",
+      "choices": [
+        "compact"
+      ]
     }
   ]
 }

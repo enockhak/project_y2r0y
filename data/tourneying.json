@@ -282,6 +282,26 @@
             "id": "jojhg",
             "name": "omn",
             "city": "om"
+          },
+          {
+            "id": "TOT",
+            "name": "Tottenham Hotspur",
+            "city": "London"
+          },
+          {
+            "id": "EVE",
+            "name": "Everton",
+            "city": "Liverpool"
+          },
+          {
+            "id": "MUN",
+            "name": "Manchester United",
+            "city": "Manchester"
+          },
+          {
+            "id": "NEW",
+            "name": "Newcastle United",
+            "city": "Newcastle upon Tyne"
           }
         ],
         "matches": [
@@ -330,6 +350,54 @@
             "awayTeamId": "CHE",
             "date": "2026-11-19T00:00:00.000Z",
             "status": "scheduled"
+          },
+          {
+            "homeTeamId": "TOT",
+            "awayTeamId": "EVE",
+            "date": "2026-11-18T00:00:00.000Z",
+            "status": "completed",
+            "homeScore": 10,
+            "awayScore": 30
+          },
+          {
+            "homeTeamId": "MCI",
+            "awayTeamId": "LIV",
+            "date": "2026-11-29T21:35:53.798Z",
+            "status": "scheduled"
+          },
+          {
+            "homeTeamId": "MUN",
+            "awayTeamId": "ARS",
+            "date": "2026-11-20T00:00:00.000Z",
+            "status": "completed",
+            "homeScore": 20,
+            "awayScore": 30
+          },
+          {
+            "homeTeamId": "ARS",
+            "awayTeamId": "MUN",
+            "date": "2026-11-29T22:12:31.773Z",
+            "status": "scheduled"
+          },
+          {
+            "homeTeamId": "NEW",
+            "awayTeamId": "CHE",
+            "date": "2026-11-03T00:00:00.000Z",
+            "status": "scheduled"
+          },
+          {
+            "homeTeamId": "NEW",
+            "awayTeamId": "CHE",
+            "date": "2026-11-19T00:00:00.000Z",
+            "status": "completed",
+            "homeScore": 10,
+            "awayScore": 1
+          },
+          {
+            "homeTeamId": "ARS",
+            "awayTeamId": "CHE",
+            "date": "2026-11-29T22:35:36.773Z",
+            "status": "scheduled"
           }
         ]
       },
@@ -347,14 +415,14 @@
             "city": "London"
           },
           {
-            "id": "LIV",
-            "name": "Liverpool",
-            "city": "Liverpool"
-          },
-          {
             "id": "MCI",
             "name": "Manchester City",
             "city": "Manchester"
+          },
+          {
+            "id": "TOT",
+            "name": "Tottenham Hotspur",
+            "city": "London"
           },
           {
             "id": "EVE",
@@ -367,9 +435,9 @@
             "city": "Manchester"
           },
           {
-            "id": "TOT",
-            "name": "Tottenham Hotspur",
-            "city": "London"
+            "id": "LIV",
+            "name": "Liverpool",
+            "city": "Liverpool"
           },
           {
             "id": "NEW",
@@ -377,7 +445,84 @@
             "city": "Newcastle upon Tyne"
           }
         ],
-        "matches": []
+        "matches": [
+          {
+            "homeTeamId": "ARS",
+            "awayTeamId": "CHE",
+            "date": "2026-11-21T00:00:00.000Z",
+            "status": "scheduled"
+          },
+          {
+            "homeTeamId": "ARS",
+            "awayTeamId": "CHE",
+            "date": "2026-11-29T21:23:46.768Z",
+            "status": "scheduled"
+          },
+          {
+            "homeTeamId": "TOT",
+            "awayTeamId": "MCI",
+            "date": "2026-11-19T00:00:00.000Z",
+            "status": "completed",
+            "homeScore": 10,
+            "awayScore": 5
+          },
+          {
+            "homeTeamId": "EVE",
+            "awayTeamId": "CHE",
+            "date": "2026-11-24T00:00:00.000Z",
+            "status": "completed",
+            "homeScore": 20,
+            "awayScore": 10
+          },
+          {
+            "homeTeamId": "ARS",
+            "awayTeamId": "TOT",
+            "date": "2026-11-29T21:44:01.866Z",
+            "status": "scheduled"
+          },
+          {
+            "homeTeamId": "MUN",
+            "awayTeamId": "ARS",
+            "date": "2026-11-06T00:00:00.000Z",
+            "status": "completed",
+            "homeScore": 10,
+            "awayScore": 20
+          },
+          {
+            "homeTeamId": "ARS",
+            "awayTeamId": "MUN",
+            "date": "2026-11-29T21:56:47.216Z",
+            "status": "scheduled"
+          },
+          {
+            "homeTeamId": "ARS",
+            "awayTeamId": "LIV",
+            "date": "2026-11-29T22:21:44.790Z",
+            "status": "scheduled"
+          },
+          {
+            "homeTeamId": "ARS",
+            "awayTeamId": "CHE",
+            "date": "2026-11-13T00:00:00.000Z",
+            "status": "completed",
+            "homeScore": 30,
+            "awayScore": 20
+          },
+          {
+            "homeTeamId": "ARS",
+            "awayTeamId": "NEW",
+            "date": "2026-11-26T00:00:00.000Z",
+            "status": "completed",
+            "homeScore": 20,
+            "awayScore": 1
+          },
+          {
+            "homeTeamId": "ARS",
+            "awayTeamId": "CHE",
+            "date": "2026-11-29T22:31:46.994Z",
+            "status": "scheduled"
+          }
+        ]
       }
     ]
   },
@@ -436,6 +581,91 @@
       "date": "2026-11-27T18:36:41.904Z",
       "choices": [
         "compact"
+      ]
+    },
+    {
+      "id": "1188b749-01af-49c9-bd85-85c1e12d868c",
+      "seasonName": "2026-27",
+      "homeTeamId": "ARS",
+      "awayTeamId": "CHE",
+      "date": "2026-11-29T21:23:46.768Z",
+      "choices": [
+        "compact",
+        "press"
+      ]
+    },
+    {
+      "id": "92359211-d2ad-4a2c-9157-df4e107a579f",
+      "seasonName": "2025-26",
+      "homeTeamId": "MCI",
+      "awayTeamId": "LIV",
+      "date": "2026-11-29T21:35:53.798Z",
+      "choices": [
+        "press",
+        "press"
+      ]
+    },
+    {
+      "id": "0dd3398e-191a-4922-be04-d2112ee53c18",
+      "seasonName": "2026-27",
+      "homeTeamId": "ARS",
+      "awayTeamId": "TOT",
+      "date": "2026-11-29T21:44:01.866Z",
+      "choices": [
+        "compact"
+      ]
+    },
+    {
+      "id": "7ecf6255-a393-435a-972a-b484aa0a216d",
+      "seasonName": "2026-27",
+      "homeTeamId": "ARS",
+      "awayTeamId": "MUN",
+      "date": "2026-11-29T21:56:47.216Z",
+      "choices": [
+        "compact",
+        "press"
+      ]
+    },
+    {
+      "id": "cbbb0a8b-9c81-40e9-a5e8-8718a5591478",
+      "seasonName": "2025-26",
+      "homeTeamId": "ARS",
+      "awayTeamId": "MUN",
+      "date": "2026-11-29T22:12:31.773Z",
+      "choices": [
+        "compact"
+      ]
+    },
+    {
+      "id": "07d3902b-4ca4-4a56-a6ff-1b798e9746b0",
+      "seasonName": "2026-27",
+      "homeTeamId": "ARS",
+      "awayTeamId": "LIV",
+      "date": "2026-11-29T22:21:44.790Z",
+      "choices": [
+        "press",
+        "press"
+      ]
+    },
+    {
+      "id": "afda35c4-81c4-453a-b018-287ad8b85df9",
+      "seasonName": "2026-27",
+      "homeTeamId": "ARS",
+      "awayTeamId": "CHE",
+      "date": "2026-11-29T22:31:46.994Z",
+      "choices": [
+        "press"
+      ]
+    },
+    {
+      "id": "994eac10-cbf7-48f9-b698-c70d48668b40",
+      "seasonName": "2025-26",
+      "homeTeamId": "ARS",
+      "awayTeamId": "CHE",
+      "date": "2026-11-29T22:35:36.773Z",
+      "choices": [
+        "press",
+        "all-out"
       ]
     }
   ]

@@ -15,7 +15,7 @@ For a fresh checkout, install the packages with pnpm install. Then use these com
 | pnpm lint | Check the existing Biome rules without rewriting files. |
 | pnpm test | Run the complete Vitest suite. |
 
-Open http://localhost:3000/ after starting the server. An empty application opens Manage seasons. Choosing a missing preset creates its record with the four initial clubs; choosing an existing preset keeps its saved teams and matches. Saved application state normally lives in data/tourneying.json.
+Open http://localhost:3000/ after starting the server. An empty application opens Manage seasons. Choosing a missing preset creates its record with seven initial catalogue clubs; choosing an existing preset keeps its saved teams and matches. Saved application state normally lives in data/tourneying.json.
 
 ## User Interview
 
@@ -177,7 +177,7 @@ Tactical ratings and league points are different values. Three choice ratings fr
 | [App](src/ui/app.ts) | start loads the catalogue and seasons; openSeason opens or creates a preset; selectSeason refreshes the screens; addTeam/recordMatch/startMatch/choose coordinate changes. runAction handles busy state and errors. | An injected EplApi, Document, Navigation and the concrete page controllers it constructs. These coordination methods are private except constructor/start. |
 | [Navigation](src/ui/Navigation.ts) | bind and show connect navigation controls to screens and update the title and active navigation state. | Document and matching data-page/data-screen HTML attributes. |
 | [SeasonsPanel](src/ui/SeasonsPanel.ts) | Constructor connects the two preset buttons to a callback; render supplies the selection guidance. | SEASON_NAMES, Document and an App-supplied callback. |
-| [TeamsPage](src/ui/Teamspage.ts) | render lists enrolled catalogue teams and remaining IDs; renderPreview displays the selected club; the submit callback sends its ID. | Catalogue/season data, DOM helpers and an add callback. |
+| [TeamsPage](src/ui/Teamspage.ts) | render lists enrolled catalogue teams and all eight catalogue IDs; renderPreview displays the selected club; add/remove callbacks pass its ID. | Catalogue/season data, DOM helpers and add/remove callbacks. |
 | [MatchesPage](src/ui/MatchesPage.ts) | render displays/filters fixtures and results; record reads the schedule/result form; callbacks request recording or opening a match. | SeasonData, DOM helpers, formatting functions and App callbacks. |
 | [PlayMatchPage](src/ui/PlayMatchePage.ts) | render shows the current coach/round/scenario; showRound reveals choices after the handoff; submitChoice sends the selected choice through a callback. | GameView, team data and DOM helpers. The filename retains the project's existing spelling. |
 | [MatchResultPage](src/ui/MatchResultPage.ts) | render shows a played game's totals and six reviews; renderRecorded shows an imported result and explicitly states that it has no tactical decision review. | Server result data and text-formatting helpers. |
@@ -213,7 +213,10 @@ flowchart LR
 
 ### Two representative workflows
 
-**Adding a team:** App.start reads GET /teams through HttpEplApi.listTeams. TeamsPage fills the ID menu and previews the selected record. On submission, App.addTeam sends a body such as {teamId: "MUN"}. Postteam uses catalogTeam to obtain the canonical club, calls Season.addTeam on the draft, and returns success only after mutate saves. App reloads the season; the new card appears and the ID is excluded from further additions.
+**Adding a team:** App.start reads GET /teams through HttpEplApi.listTeams. TeamsPage fills the ID menu and previews the selected record. On submission, App.addTeam sends a body such as {teamId: "MUN"}. Postteam uses catalogTeam to obtain the canonical club, calls Season.addTeam on the draft, and returns success only after mutate saves. App reloads the season; the new card appears and all eight IDs remain selectable. Attempting to add an enrolled ID displays the server duplicate error.
+
+**Removing a team:** Each enrolled team card has a Remove from season button. TeamsPage calls App's removal callback; HttpEplApi sends DELETE /seasons/:seasonName/teams/:teamId. The server finds that season and team, then calls Season.removeTeam inside the existing saved-change mechanism. Removal is rejected if fewer than two teams would remain or any fixture/result references the team. Success refreshes the cards, match menus, dashboard and table. The catalogue and other seasons retain the club, and it can be added again by ID. Rejected requests and failed saves display an explanation and keep the membership unchanged.
+
 
 **Playing a match:** App.startMatch sends the season and two team IDs. postGame finds or creates a scheduled fixture and TacticalGame. PlayMatchPage displays the server's scenario. Each choice request contains a choiceId and expected turn. postChoice rejects stale turns, obtains a new game from choose, and after six choices completeFixture writes the calculated totals into the league fixture. App displays the result and refreshes standings and recent form. Reopening a scheduled fixture sends its original date so the server can reuse the fixture instead of creating another one.
 
@@ -238,4 +241,8 @@ A playing GameView uses status "playing"; its league fixture remains "scheduled"
 ### Tests and implementation status
 
 The suite covers model invariants/statistics, tactical rules, REST validation and persistence, table ordering, and UI journeys. The relevant files are [PhaseOne.test.ts](test/PhaseOne.test.ts), [strategy.test.ts](test/strategy.test.ts), [rest.test.ts](test/rest.test.ts), [tableOrder.test.ts](test/tableOrder.test.ts), and [ui.test.ts](test/ui.test.ts)
+
+## Demo Video
+
+[Watch the EPL Tourneying demonstration](https://youtu.be/x7CJBSu35qE)
 

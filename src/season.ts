@@ -216,6 +216,23 @@ export class Season implements SeasonDataSource {
 		goalDifference = goalsFor - goalsAgainst;
 		return { team, played, wins, draws, losses, goalsFor, goalsAgainst, goalDifference, points };
 	}
+
+	public removeTeam(teamId: string): Result<void, string> {
+		if (!this.teams.has(teamId)) {
+			return err("This team is not in this season.");
+		}
+		if (this.teams.size <= 2) {
+			return err("A season must have at least two teams");
+		}
+
+		for (const match of this.matches) {
+			if (match.getHomeTeam().getId() === teamId || match.getAwayTeam().getId() === teamId) {
+				return err("Cannot remove a team with existing fixtures or results.");
+			}
+		}
+		this.teams.delete(teamId);
+		return ok(undefined);
+	}
 }
 
 /**

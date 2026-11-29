@@ -49,9 +49,15 @@ export class App {
 			void this.runAction(() => this.choose(choiceId));
 		});
 
-		this.teamsPage = new TeamsPage(root, (teamId) => {
-			void this.runAction(() => this.addTeam(teamId));
-		});
+		this.teamsPage = new TeamsPage(
+			root,
+			(teamId) => {
+				void this.runAction(() => this.addTeam(teamId));
+			},
+			(teamId) => {
+				void this.runAction(() => this.removeTeam(teamId));
+			},
+		);
 		this.matchesPage = new MatchesPage(
 			root,
 			(match) => {
@@ -78,6 +84,21 @@ export class App {
 				this.navigation.show("seasons");
 			}
 		});
+	}
+	private async removeTeam(teamId: string): Promise<void> {
+		const season = this.currentSeason();
+
+		if (season === undefined) {
+			throw new Error("Select a season first.");
+		}
+		const result = await this.api.removeTeam(season.seasonName, teamId);
+
+		if (!result.ok) {
+			throw new Error(result.error);
+		}
+		await this.loadSeasons(season.seasonName);
+
+		setText(this.root, "app-message", `${teamId} was removed from ${season.seasonName}`);
 	}
 
 	private bindControls(): void {
@@ -309,8 +330,8 @@ export class App {
 	private async openSeason(seasonName: string): Promise<void> {
 		const existing = this.seasons.find((season) => season.seasonName === seasonName);
 		if (existing === undefined) {
-			// Keep the existing four starters; other catalogue clubs can be added by ID.
-			const result = await this.api.createSeason(seasonName, this.catalog.slice(0, 4));
+			// Start new seasons with seven catalogue clubs; the remaining club can be added by ID.
+			const result = await this.api.createSeason(seasonName, this.catalog.slice(0, 7));
 			if (!result.ok) {
 				throw new Error(result.error);
 			}

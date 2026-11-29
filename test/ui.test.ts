@@ -26,7 +26,11 @@ const fetcher: typeof fetch = async (
 ): Promise<Response> => {
 	const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
 	const body: unknown = typeof init?.body === "string" ? JSON.parse(init.body) : undefined;
-	const response = await dispatch(routes, service, init?.method === "POST" ? "POST" : "GET", url, body);
+	const method = init?.method ?? "GET";
+	if (method !== "GET" && method !== "POST" && method !== "DELETE") {
+		throw new Error("Unexpected test request method: " + method);
+	}
+	const response = await dispatch(routes, service, method, url, body);
 	return new Response(JSON.stringify(response.body), {
 		status: response.status,
 		headers: { "Content-Type": "application/json" },
@@ -112,12 +116,12 @@ async function record(date: string, home?: number, away?: number): Promise<void>
 
 test("choosing a preset saves its teams and enables only different match teams", async () => {
 	expect(getSelect(document, "active-season").value).toBe(STARTER_SEASON);
-	expect(getSelect(document, "home-team").options).toHaveLength(4);
+	expect(getSelect(document, "home-team").options).toHaveLength(7);
 	expect(getElement(document, "start-match-button").hasAttribute("disabled")).toBe(false);
 	select("away-team", "ARS");
 	expect(getElement(document, "start-match-button").hasAttribute("disabled")).toBe(true);
 	const restored = await startService(savePath);
-	expect(restored.league.getSeason(STARTER_SEASON)?.getTeams()).toHaveLength(4);
+	expect(restored.league.getSeason(STARTER_SEASON)?.getTeams()).toHaveLength(7);
 });
 
 test("catalogue ID selection previews the team, adds it only to the chosen season and saves it", async () => {
@@ -125,25 +129,25 @@ test("catalogue ID selection previews the team, adds it only to the chosen seaso
 	await idle();
 	expect(getSelect(document, "active-season").value).toBe("2025-26");
 	expect(document.getElementById("create-team-form")).toBeNull();
-	select("existing-team", "MUN");
-	expect(getElement(document, "selected-team-name").textContent).toBe("Manchester United");
-	expect(getElement(document, "selected-team-city").textContent).toBe("Manchester");
-	expect(getElement(document, "selected-team-id").textContent).toBe("Team ID: MUN");
+	select("existing-team", "NEW");
+	expect(getElement(document, "selected-team-name").textContent).toBe("Newcastle United");
+	expect(getElement(document, "selected-team-city").textContent).toBe("Newcastle upon Tyne");
+	expect(getElement(document, "selected-team-id").textContent).toBe("Team ID: NEW");
 	await submit("add-existing-team-form");
-	expect(getElement(document, "teams-list").textContent).toContain("Manchester United");
-	expect(service.league.getSeason("2025-26")?.getTeams()).toHaveLength(5);
-	expect(Array.from(getSelect(document, "existing-team").options).some((option) => option.value === "MUN")).toBe(false);
-	const duplicate = await api.addTeam("2025-26", "MUN");
+	expect(getElement(document, "teams-list").textContent).toContain("Newcastle United");
+	expect(service.league.getSeason("2025-26")?.getTeams()).toHaveLength(8);
+	expect(Array.from(getSelect(document, "existing-team").options).some((option) => option.value === "NEW")).toBe(true);
+	const duplicate = await api.addTeam("2025-26", "NEW");
 	expect(duplicate.ok).toBe(false);
-	expect(service.league.getSeason("2025-26")?.getTeams()).toHaveLength(5);
+	expect(service.league.getSeason("2025-26")?.getTeams()).toHaveLength(8);
 	select("active-season", "2026-27");
 	await idle();
-	expect(getElement(document, "teams-list").textContent).not.toContain("Manchester United");
-	select("existing-team", "MUN");
+	expect(getElement(document, "teams-list").textContent).not.toContain("Newcastle United");
+	select("existing-team", "NEW");
 	await submit("add-existing-team-form");
 	const restored = await startService(savePath);
-	expect(restored.league.getSeason("2025-26")?.getTeams()).toHaveLength(5);
-	expect(restored.league.getSeason("2026-27")?.getTeams()).toHaveLength(5);
+	expect(restored.league.getSeason("2025-26")?.getTeams()).toHaveLength(8);
+	expect(restored.league.getSeason("2026-27")?.getTeams()).toHaveLength(8);
 });
 
 test("six real tactical choices show both ratings, explanations, updated table and saved result", async () => {
@@ -219,11 +223,11 @@ test("failed saving shows an error, restores interaction and leaves the collecti
 	const blocked = join(directory, "blocked");
 	await mkdir(blocked);
 	service.savePath = blocked;
-	select("existing-team", "MUN");
+	select("existing-team", "NEW");
 	await submit("add-existing-team-form");
 	expect(getElement(document, "app-error").hidden).toBe(false);
 	expect(getElement(document, "app").inert).toBe(false);
-	expect(service.league.getSeason(STARTER_SEASON)?.getTeams()).toHaveLength(4);
+	expect(service.league.getSeason(STARTER_SEASON)?.getTeams()).toHaveLength(7);
 });
 
 test("an empty app opens the two-choice menu without creating records, and repeated choices reuse saved data", async () => {
@@ -239,17 +243,17 @@ test("an empty app opens the two-choice menu without creating records, and repea
 	expect(getElement(document, "teams-page").hidden).toBe(false);
 	expect(getSelect(document, "active-season").value).toBe("2025-26");
 	expect(getElement(document, "start-match-button").hasAttribute("disabled")).toBe(false);
-	select("existing-team", "MUN");
+	select("existing-team", "NEW");
 	await submit("add-existing-team-form");
 	getElement(document, "select-season-2025-26").click();
 	await idle();
 	expect(service.league.getSeasons()).toHaveLength(1);
-	expect(service.league.getSeason("2025-26")?.getTeams()).toHaveLength(5);
+	expect(service.league.getSeason("2025-26")?.getTeams()).toHaveLength(8);
 	expect(getElement(document, "app-error").hidden).toBe(true);
 	getElement(document, "select-season-2026-27").click();
 	await idle();
 	expect(getSelect(document, "active-season").value).toBe("2026-27");
-	expect(service.league.getSeason("2026-27")?.getTeams()).toHaveLength(4);
+	expect(service.league.getSeason("2026-27")?.getTeams()).toHaveLength(7);
 	expect(service.league.getSeasons()).toHaveLength(2);
 });
 
@@ -263,7 +267,7 @@ test("changing an ID changes the preview and an unavailable ID cannot be submitt
 	expect(getElement(document, "selected-team-preview").hidden).toBe(true);
 	expect(getElement(document, "add-existing-team-button").hasAttribute("disabled")).toBe(true);
 	await submit("add-existing-team-form");
-	expect(service.league.getSeason(STARTER_SEASON)?.getTeams()).toHaveLength(4);
+	expect(service.league.getSeason(STARTER_SEASON)?.getTeams()).toHaveLength(7);
 });
 
 test("earlier custom records stay stored but cannot supply menu options or catalogue cards", async () => {
@@ -277,7 +281,7 @@ test("earlier custom records stay stored but cannot supply menu options or catal
 	expect(Array.from(getSelect(document, "home-team").options).some((option) => option.value === "UNWANTED")).toBe(
 		false,
 	);
-	select("existing-team", "MUN");
+	select("existing-team", "NEW");
 	await submit("add-existing-team-form");
 	const restored = await startService(savePath);
 	expect(
@@ -288,11 +292,121 @@ test("earlier custom records stay stored but cannot supply menu options or catal
 	).toBe(true);
 });
 
-test("the ID menu and Add button are disabled when every catalogue team is already enrolled", async () => {
-	const added = await Promise.all(["MUN", "TOT", "EVE", "NEW"].map((id) => api.addTeam(STARTER_SEASON, id)));
-	expect(added.every((result) => result.ok)).toBe(true);
+test("all eight catalogue IDs stay selectable and an enrolled team shows the duplicate error", async () => {
+	const added = await api.addTeam(STARTER_SEASON, "NEW");
+	expect(added.ok).toBe(true);
 	await mount();
-	expect(getSelect(document, "existing-team").disabled).toBe(true);
-	expect(getElement(document, "selected-team-preview").hidden).toBe(true);
-	expect(getElement(document, "add-existing-team-button").hasAttribute("disabled")).toBe(true);
+	expect(getSelect(document, "existing-team").options).toHaveLength(8);
+	expect(getSelect(document, "existing-team").disabled).toBe(false);
+	expect(getElement(document, "selected-team-preview").hidden).toBe(false);
+	expect(getElement(document, "add-existing-team-button").hasAttribute("disabled")).toBe(false);
+	select("existing-team", "ARS");
+	await submit("add-existing-team-form");
+	expect(getElement(document, "app-error").hidden).toBe(false);
+	expect(getElement(document, "app-error").textContent).toBe("A team with that ID already exists in this season");
+	expect(service.league.getSeason(STARTER_SEASON)?.getTeams()).toHaveLength(8);
+	const restored = await startService(savePath);
+	expect(restored.league.getSeason(STARTER_SEASON)?.getTeams()).toHaveLength(8);
+});
+
+test("removal wiring removes, persists, refreshes menus and supports adding again", async () => {
+	const button = document.querySelector<HTMLButtonElement>('button[aria-label="Remove Arsenal from season"]');
+	if (button === null) throw new Error("Missing Arsenal remove button");
+	button.click();
+	await idle();
+	expect(getElement(document, "app-error").hidden).toBe(true);
+	expect(getElement(document, "teams-list").textContent).not.toContain("Arsenal");
+	expect(Array.from(getSelect(document, "home-team").options).some((option) => option.value === "ARS")).toBe(false);
+	expect(Array.from(getSelect(document, "existing-team").options).some((option) => option.value === "ARS")).toBe(true);
+	service = await startService(savePath);
+	await mount();
+	expect(getElement(document, "teams-list").textContent).not.toContain("Arsenal");
+	select("existing-team", "ARS");
+	await submit("add-existing-team-form");
+	expect(getElement(document, "app-error").hidden).toBe(true);
+	expect(getElement(document, "teams-list").textContent).toContain("Arsenal");
+});
+
+test("removal wiring displays fixture rejection and preserves cards", async () => {
+	await record("2026-12-01");
+	const button = document.querySelector<HTMLButtonElement>('button[aria-label="Remove Arsenal from season"]');
+	if (button === null) throw new Error("Missing Arsenal remove button");
+	button.click();
+	await idle();
+	expect(getElement(document, "app-error").hidden).toBe(false);
+	expect(getElement(document, "app-error").textContent).toBe("Cannot remove a team with existing fixtures or results.");
+	expect(getElement(document, "teams-list").textContent).toContain("Arsenal");
+	const restored = await startService(savePath);
+	expect(
+		restored.league
+			.getSeason(STARTER_SEASON)
+			?.getTeams()
+			.some((team) => team.getId() === "ARS"),
+	).toBe(true);
+});
+
+test("removal wiring displays minimum team rejection", async () => {
+	const season = service.league.getSeason(STARTER_SEASON);
+	if (season === undefined) throw new Error("Missing season");
+	const removed = await Promise.all(
+		season
+			.getTeams()
+			.slice(2)
+			.map((team) => api.removeTeam(STARTER_SEASON, team.getId())),
+	);
+	expect(removed.every((result) => result.ok)).toBe(true);
+	await mount();
+	const button = document.querySelector<HTMLButtonElement>('button[aria-label="Remove Arsenal from season"]');
+	if (button === null) throw new Error("Missing Arsenal remove button");
+	button.click();
+	await idle();
+	expect(getElement(document, "app-error").textContent).toBe("A season must have at least two teams");
+	expect(service.league.getSeason(STARTER_SEASON)?.getTeams()).toHaveLength(2);
+});
+
+test("removal wiring changes only the selected season", async () => {
+	getElement(document, "select-season-2025-26").click();
+	await idle();
+	const button = document.querySelector<HTMLButtonElement>('button[aria-label="Remove Arsenal from season"]');
+	if (button === null) throw new Error("Missing Arsenal remove button");
+	button.click();
+	await idle();
+	const restored = await startService(savePath);
+	expect(
+		restored.league
+			.getSeason("2025-26")
+			?.getTeams()
+			.some((team) => team.getId() === "ARS"),
+	).toBe(false);
+	expect(
+		restored.league
+			.getSeason("2026-27")
+			?.getTeams()
+			.some((team) => team.getId() === "ARS"),
+	).toBe(true);
+});
+
+test("failed removal saving keeps the card and saved team, and another attempt can succeed", async () => {
+	const blocked = join(directory, "blocked-removal");
+	await mkdir(blocked);
+	service.savePath = blocked;
+	const button = document.querySelector<HTMLButtonElement>('button[aria-label="Remove Arsenal from season"]');
+	if (button === null) throw new Error("Missing Arsenal remove button");
+	button.click();
+	await idle();
+	expect(getElement(document, "app-error").hidden).toBe(false);
+	expect(getElement(document, "app").inert).toBe(false);
+	expect(getElement(document, "teams-list").textContent).toContain("Arsenal");
+	const restored = await startService(savePath);
+	expect(
+		restored.league
+			.getSeason(STARTER_SEASON)
+			?.getTeams()
+			.some((team) => team.getId() === "ARS"),
+	).toBe(true);
+	service.savePath = savePath;
+	button.click();
+	await idle();
+	expect(getElement(document, "app-error").hidden).toBe(true);
+	expect(getElement(document, "teams-list").textContent).not.toContain("Arsenal");
 });

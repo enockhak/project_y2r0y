@@ -4,7 +4,17 @@ import type { Result } from "../result";
 
 import type { DashboardData, GameView, MatchData, SeasonData, StandingData, StartGameInput, TeamData } from "./types";
 
-import {checked, dashboardSchema, gameSchema,matchSchema,seasonSchema, seasonsSchema, standingsSchema, teamSchema, teamsSchema,} from "./validate";
+import {
+	checked,
+	dashboardSchema,
+	gameSchema,
+	matchSchema,
+	seasonSchema,
+	seasonsSchema,
+	standingsSchema,
+	teamSchema,
+	teamsSchema,
+} from "./validate";
 
 export type FixtureInput = { homeTeamId: string; awayTeamId: string; date: string };
 
@@ -17,6 +27,7 @@ export interface EplApi {
 	createSeason(seasonName: string, teams: TeamData[]): Promise<Result<SeasonData, string>>;
 
 	addTeam(seasonName: string, teamId: string): Promise<Result<TeamData, string>>;
+	removeTeam(seasonName: string, teamId: string): Promise<Result<SeasonData, string>>;
 
 	schedule(seasonName: string, fixture: FixtureInput): Promise<Result<MatchData, string>>;
 
@@ -61,6 +72,13 @@ export class HttpEplApi implements EplApi {
 	public addTeam(seasonName: string, teamId: string): Promise<Result<TeamData, string>> {
 		return this.request("POST", `seasons/${encodeURIComponent(seasonName)}/teams`, teamSchema, { teamId });
 	}
+	public removeTeam(seasonName: string, teamId: string): Promise<Result<SeasonData, string>> {
+		return this.request(
+			"DELETE",
+			`seasons/${encodeURIComponent(seasonName)}/teams/${encodeURIComponent(teamId)}`,
+			seasonSchema,
+		);
+	}
 
 	public schedule(seasonName: string, fixture: FixtureInput): Promise<Result<MatchData, string>> {
 		return this.request("POST", `seasons/${encodeURIComponent(seasonName)}/matches`, matchSchema, {
@@ -97,20 +115,18 @@ export class HttpEplApi implements EplApi {
 	}
 
 	private async request<T>(
-		method: "GET" | "POST",
+		method: "GET" | "POST" | "DELETE",
 		url: string,
 		schema: z.ZodType<T>,
 		body?: unknown,
 	): Promise<Result<T, string>> {
 		try {
-
 			const options: RequestInit = {
 				method,
 				headers: {
 					accept: "application/json",
 				},
 			};
-
 
 			if (body !== undefined) {
 				options.headers = {
@@ -121,12 +137,9 @@ export class HttpEplApi implements EplApi {
 				options.body = JSON.stringify(body);
 			}
 
-			
 			const response = await this.fetcher(url, options);
 
-
 			const data: unknown = await response.json();
-
 
 			if (!response.ok) {
 				const parsed = errorSchema.safeParse(data);
@@ -137,14 +150,12 @@ export class HttpEplApi implements EplApi {
 				};
 			}
 
-
 			return checked(schema, data);
 		} catch {
-
 			return {
 				ok: false,
 				error: "Could not complete the request. Check that the server is running and try again.",
 			};
 		}
-	} 
-} 
+	}
+}

@@ -27,6 +27,7 @@ export const routes: Route<AppService>[] = [
 	{ method: "POST", pattern: "/games", handler: postGame },
 	{ method: "GET", pattern: "/games/:gameId", handler: getGame },
 	{ method: "POST", pattern: "/games/:gameId/choices", handler: postChoice },
+	{ method: "DELETE", pattern: "/seasons/:seasonName/teams/:teamId", handler: deleteTeam },
 ];
 
 const addTeamSchema = z.object({ teamId: z.string().min(1) }).strict();
@@ -189,6 +190,16 @@ export function Postteam(request: HttpRequest, service: AppService): Promise<Htt
 		requireValue(season.addTeam(team), 409);
 
 		return teamData(team);
+	});
+}
+
+export function deleteTeam(request: HttpRequest, service: AppService): Promise<HttpResponse> {
+	return change(service, 200, (draft) => {
+		const season = seasonFor(draft.league, request.params.seasonName);
+
+		const team = teamFor(season, request.params.teamId);
+		requireValue(season.removeTeam(team.getId()), 409);
+		return seasonData(season);
 	});
 }
 

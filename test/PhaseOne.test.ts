@@ -267,3 +267,20 @@ describe("Recent form", () => {
 		expect(result).toEqual([completedMatch]);
 	});
 });
+
+describe("Removing teams", () => {
+	test("removes an enrolled team without matches", () => {
+		const teams = new Map<string, Team>([
+			["ARS", arsenal],
+			["LIV", liverpool],
+			["CHE", chelsea],
+		]);
+
+		const season = new Season("2026-27", teams, new Set<Match>());
+
+		const result = season.removeTeam("ARS");
+
+		expect(result.ok).toBe(true);
+		expect(season.getTeams().map((team) => team.getId())).toEqual(["LIV", "CHE"]);
+	});
+});

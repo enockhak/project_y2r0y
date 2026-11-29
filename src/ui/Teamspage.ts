@@ -6,13 +6,18 @@ type AddTeamHandler = (teamId: string) => void;
 export class TeamsPage {
 	private readonly root: Document;
 	private available: readonly TeamData[] = [];
+	private readonly onRemove: (teamId: string) => void;
 
-	public constructor(root: Document, onAdd: AddTeamHandler) {
+	public constructor(root: Document, onAdd: AddTeamHandler, onRemove: (teamId: string) => void) {
 		this.root = root;
+		this.onRemove = onRemove;
+
 		getSelect(root, "existing-team").addEventListener("change", () => this.renderPreview());
+
 		getForm(root, "add-existing-team-form").addEventListener("submit", (event) => {
 			event.preventDefault();
 			const id = getSelect(root, "existing-team").value;
+
 			if (this.available.some((team) => team.id === id)) {
 				onAdd(id);
 			}
@@ -22,7 +27,7 @@ export class TeamsPage {
 	public render(season: SeasonData | undefined, catalog: readonly TeamData[]): void {
 		const ids = new Set(season?.teams.map((team) => team.id) ?? []);
 		this.renderCards(catalog.filter((team) => ids.has(team.id)));
-		this.available = season === undefined ? [] : catalog.filter((team) => !ids.has(team.id));
+		this.available = season === undefined ? [] : catalog;
 		fillSelect(
 			this.root,
 			"existing-team",
@@ -57,7 +62,14 @@ export class TeamsPage {
 			city.textContent = team.city;
 			const id = this.root.createElement("p");
 			id.textContent = "Team ID: " + team.id;
-			card.append(heading, city, id);
+
+			const removeButton = this.root.createElement("button");
+			removeButton.type = "button";
+			removeButton.textContent = "Remove from season";
+			removeButton.setAttribute("aria-label", `Remove ${team.name} from season`);
+			removeButton.addEventListener("click", () => this.onRemove(team.id));
+
+			card.append(heading, city, id, removeButton);
 			container.append(card);
 		}
 	}

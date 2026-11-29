@@ -10,7 +10,6 @@ import { readJsonFile, writeJsonFile } from "./persistence";
 import { SCENARIOS } from "./scenarios";
 import { parseLeague } from "./validate";
 
-
 export const TEAM_CATALOG: readonly TeamData[] = [
 	{ id: "ARS", name: "Arsenal", city: "London" },
 	{ id: "CHE", name: "Chelsea", city: "London" },
@@ -24,8 +23,10 @@ export const TEAM_CATALOG: readonly TeamData[] = [
 
 // An error that a route can turn into an HTTP response.
 export class RequestError extends Error {
-
-	public constructor( public readonly status: number, message: string) {
+	public constructor(
+		public readonly status: number,
+		message: string,
+	) {
 		super(message);
 		this.name = "RequestError";
 	}
@@ -59,7 +60,6 @@ export function gamesOf(service: AppService): Map<string, TacticalGame> {
 	return service.games;
 }
 
-
 const savedGameSchema = z.object({
 	id: z.string().min(1),
 	seasonName: z.string().min(1),
@@ -68,7 +68,6 @@ const savedGameSchema = z.object({
 	date: z.string(),
 	choices: z.array(z.string()).max(6),
 });
-
 
 const snapshotSchema = z.object({
 	version: z.literal(1),
@@ -108,7 +107,6 @@ function validateRestoredGame(league: League, game: TacticalGame): void {
 	}
 }
 
-
 function isLegacyLeague(data: unknown): boolean {
 	return typeof data === "object" && data !== null && "seasons" in data && !("version" in data);
 }
@@ -116,7 +114,6 @@ function isLegacyLeague(data: unknown): boolean {
 export async function startService(savePath = "data/tourneying.json"): Promise<AppService> {
 	const raw = requireValue(await readJsonFile(savePath), 500);
 
-	
 	if (raw === undefined) {
 		return {
 			name: "EPL Tourneying",
@@ -126,7 +123,6 @@ export async function startService(savePath = "data/tourneying.json"): Promise<A
 		};
 	}
 
-	
 	if (isLegacyLeague(raw)) {
 		return {
 			name: "EPL Tourneying",
@@ -136,18 +132,15 @@ export async function startService(savePath = "data/tourneying.json"): Promise<A
 		};
 	}
 
-	
 	const parsed = snapshotSchema.safeParse(raw);
 
 	if (!parsed.success) {
 		throw new Error("The saved Tourneying file has an invalid structure.");
 	}
 
-
 	const league = requireValue(parseLeague(parsed.data.league), 500);
 
 	const games = new Map<string, TacticalGame>();
-
 
 	for (const record of parsed.data.games) {
 		if (games.has(record.id)) {
@@ -169,19 +162,15 @@ export async function startService(savePath = "data/tourneying.json"): Promise<A
 }
 
 export function mutate<T>(service: AppService, action: (draft: Draft) => T): Promise<T> {
-	
 	const previous = service.queue ?? Promise.resolve();
 
 	const operation = previous.then(async (): Promise<T> => {
-	
 		const draft: Draft = {
 			league: requireValue(parseLeague(leagueData(service.league)), 500),
 			games: new Map(gamesOf(service)),
 		};
 
-        
 		const result = action(draft);
-
 
 		const saved = await writeJsonFile(service.savePath, {
 			version: 1,
@@ -191,13 +180,11 @@ export function mutate<T>(service: AppService, action: (draft: Draft) => T): Pro
 
 		requireValue(saved, 500);
 
-		
 		service.league = draft.league;
 		service.games = draft.games;
 
 		return result;
 	});
-
 
 	service.queue = operation.then(
 		() => undefined,

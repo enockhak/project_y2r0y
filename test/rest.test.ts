@@ -540,3 +540,92 @@ test("season creation cannot bypass the catalogue using custom or altered team d
 	expect(altered.status).toBe(400);
 	expect(service.league.getSeasons()).toHaveLength(0);
 });
+
+test("removes a team and saves the removal", async () => {
+	const created = await dispatch(routes, service, "POST", "/seasons", seasonBody);
+	expect(created.status).toBe(201);
+
+	const added = await dispatch(routes, service, "POST", `${SEASON_URL}/teams`, { teamId: "CHE" });
+	expect(added.status).toBe(201);
+
+	const removed = await dispatch(routes, service, "DELETE", `${SEASON_URL}/teams/CHE`, undefined);
+
+	expect(removed.status).toBe(200);
+	expect(removed.body).toEqual(seasonBody);
+
+	const restarted = await startService(savePath);
+
+	expect(restarted.league.getSeasons().map(seasonData)).toEqual([seasonBody]);
+});
+test("rejects removal when only two teams remain", async () => {
+	// Prepare: create a season with Arsenal and Liverpool.
+	const created = await dispatch(routes, service, "POST", "/seasons", seasonBody);
+	expect(created.status).toBe(201);
+
+	const removed2 = await dispatch(routes, service, "DELETE", `${SEASON_URL}/teams/ARS`, undefined);
+
+	expect(removed2.status).toBe(409);
+	expect(removed2.body).toEqual({
+		error: "A season must have at least two teams",
+	});
+
+	expect(service.league.getSeasons().map(seasonData)).toEqual([seasonBody]);
+
+	const restarted = await startService(savePath);
+
+	expect(restarted.league.getSeasons().map(seasonData)).toEqual([seasonBody]);
+});
+
+test("rejects removal of a team with a fixture", async () => {
+	const created = await dispatch(routes, service, "POST", "/seasons", seasonBody);
+	expect(created.status).toBe(201);
+
+	const added = await dispatch(routes, service, "POST", `${SEASON_URL}/teams`, { teamId: "CHE" });
+	expect(added.status).toBe(201);
+
+	const fixture = await dispatch(routes, service, "POST", `${SEASON_URL}/matches`, {
+		homeTeamId: "ARS",
+		awayTeamId: "LIV",
+		date: "2026-12-01T18:00:00.000Z",
+		status: "scheduled",
+	});
+	expect(fixture.status).toBe(201);
+
+	const beforeRemoval = service.league.getSeasons().map(seasonData);
+
+	const removed = await dispatch(routes, service, "DELETE", `${SEASON_URL}/teams/ARS`, undefined);
+
+	expect(removed.status).toBe(409);
+	expect(removed.body).toEqual({
+		error: "Cannot remove a team with existing fixtures or results.",
+	});
+
+	expect(service.league.getSeasons().map(seasonData)).toEqual(beforeRemoval);
+
+	const restarted = await startService(savePath);
+
+	expect(restarted.league.getSeasons().map(seasonData)).toEqual(beforeRemoval);
+});
+
+test("rejects removal of an away team with a completed result without changing its save", async () => {
+	const created = await dispatch(routes, service, "POST", "/seasons", seasonBody);
+	expect(created.status).toBe(201);
+	const added = await dispatch(routes, service, "POST", `${SEASON_URL}/teams`, { teamId: "CHE" });
+	expect(added.status).toBe(201);
+	const recorded = await dispatch(routes, service, "POST", `${SEASON_URL}/matches`, {
+		homeTeamId: "ARS",
+		awayTeamId: "LIV",
+		date: "2026-12-01T18:00:00.000Z",
+		status: "completed",
+		homeScore: 2,
+		awayScore: 1,
+	});
+	expect(recorded.status).toBe(201);
+	const beforeRemoval = service.league.getSeasons().map(seasonData);
+	const removed = await dispatch(routes, service, "DELETE", `${SEASON_URL}/teams/LIV`, undefined);
+	expect(removed.status).toBe(409);
+	expect(removed.body).toEqual({ error: "Cannot remove a team with existing fixtures or results." });
+	expect(service.league.getSeasons().map(seasonData)).toEqual(beforeRemoval);
+	const restarted = await startService(savePath);
+	expect(restarted.league.getSeasons().map(seasonData)).toEqual(beforeRemoval);
+});
